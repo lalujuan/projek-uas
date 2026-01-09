@@ -1,0 +1,3163 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quiz Pengetahuan Umum</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Rajdhani:wght@600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg-dark: url("https://thumbs.dreamstime.com/b/neon-lit-cyberpunk-scene-featuring-grid-patterned-floor-walls-illuminated-pink-blue-lights-setting-reminiscent-400228307.jpg");
+        --bg-light: url("https://thumbs.dreamstime.com/b/futuristic-sterile-aesthetics-hyper-clean-white-sci-fi-corridor-glowing-blue-light-strips-ultra-modern-symmetry-high-detail-370610305.jpg");
+        --text-dark: #e0f8ff;
+        --text-light: #0a1a2f;
+        --card-dark: rgba(10, 15, 40, 0.7);
+        --card-light: rgba(255, 255, 255, 0.85);
+        --option-dark: rgba(30, 40, 100, 0.6);
+        --option-light: rgba(200, 220, 255, 0.7);
+        --glow-primary: #00ffff;
+        --glow-secondary: #8a2be2;
+      }
+
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: "Rajdhani", sans-serif;
+        background: var(--bg-dark) no-repeat center center fixed;
+        background-size: cover;
+        color: var(--text-dark);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        transition: background 0.8s ease;
+      }
+
+      body.light-mode {
+        background: var(--bg-light) no-repeat center center fixed;
+        background-size: cover;
+        color: var(--text-light);
+      }
+
+      .container {
+        width: 90%;
+        max-width: 900px;
+        text-align: center;
+        background: var(--card-dark);
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 0 30px rgba(0, 255, 255, 0.5);
+        backdrop-filter: blur(10px);
+        transition: all 0.5s;
+        position: relative;
+      }
+
+      body.light-mode .container {
+        background: var(--card-light);
+        box-shadow: 0 0 30px rgba(0, 100, 255, 0.3);
+      }
+
+      h1 {
+        font-family: "Orbitron", sans-serif;
+        font-size: 3rem;
+        text-shadow: 0 0 20px var(--glow-primary);
+        margin-bottom: 40px;
+      }
+
+      .theme-toggle {
+        position: absolute;
+        top: 20px;
+        right: 80px;
+        width: 60px;
+        height: 30px;
+        background: rgba(0, 0, 0, 0.4);
+        border-radius: 30px;
+        cursor: pointer;
+        box-shadow: 0 0 15px var(--glow-primary);
+        transition: all 0.4s;
+      }
+
+      body.light-mode .theme-toggle {
+        box-shadow: 0 0 15px #0066ff;
+      }
+
+      .theme-toggle::after {
+        content: "🌙";
+        position: absolute;
+        top: 4px;
+        left: 5px;
+        font-size: 20px;
+        transition: all 0.4s;
+      }
+
+      body.light-mode .theme-toggle::after {
+        content: "☀️";
+        left: 35px;
+      }
+
+      .home-btn {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        width: 50px;
+        height: 50px;
+        background: rgba(0, 0, 0, 0.4);
+        border-radius: 50%;
+        cursor: pointer;
+        box-shadow: 0 0 20px var(--glow-primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        transition: all 0.4s;
+      }
+
+      .home-btn:hover {
+        transform: scale(1.1);
+        box-shadow: 0 0 30px var(--glow-secondary);
+      }
+
+      .level-selection,
+      .category-selection,
+      .quiz-section,
+      .result-section {
+        display: none;
+      }
+      .active {
+        display: block;
+      }
+
+      .level-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 30px;
+        margin: 40px 0;
+      }
+
+      .category-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        grid-template-rows: repeat(3, 1fr);
+        gap: 30px;
+        max-width: 700px;
+        margin: 0 auto;
+      }
+
+      .card {
+        background: rgba(20, 30, 80, 0.6);
+        border-radius: 15px;
+        padding: 20px;
+        cursor: pointer;
+        transition: all 0.4s;
+        box-shadow: 0 0 15px rgba(0, 255, 255, 0.3);
+      }
+
+      body.light-mode .card {
+        background: rgba(220, 240, 255, 0.8);
+        box-shadow: 0 0 15px rgba(0, 100, 255, 0.4);
+      }
+
+      .card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 0 40px var(--glow-secondary);
+      }
+
+      .card img {
+        width: 150px;
+        height: 150px;
+        object-fit: contain;
+        filter: drop-shadow(0 0 20px var(--glow-primary));
+      }
+
+      .card h3 {
+        margin: 15px 0 0;
+        font-size: 1.5rem;
+        text-shadow: 0 0 10px #ff00ff;
+      }
+
+      .quiz-question {
+        font-size: 1.8rem;
+        margin: 30px 0;
+        text-shadow: 0 0 10px var(--glow-primary);
+      }
+
+      .options {
+        display: grid;
+        gap: 15px;
+        margin: 30px 0;
+      }
+
+      .option {
+        background: var(--option-dark);
+        padding: 20px;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s;
+        box-shadow: 0 0 10px rgba(0, 255, 255, 0.2);
+        font-size: 1.2rem;
+      }
+
+      body.light-mode .option {
+        background: var(--option-light);
+      }
+
+      .option:hover {
+        background: rgba(138, 43, 226, 0.4);
+        box-shadow: 0 0 25px var(--glow-secondary);
+      }
+
+      .option.correct {
+        background: rgba(0, 255, 0, 0.4);
+        box-shadow: 0 0 30px #00ff00;
+      }
+
+      .option.wrong {
+        background: rgba(255, 0, 0, 0.4);
+        box-shadow: 0 0 30px #ff0000;
+      }
+
+      .progress-bar {
+        height: 12px;
+        background: #333;
+        border-radius: 6px;
+        margin: 20px 0;
+        overflow: hidden;
+      }
+
+      .progress {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(
+          90deg,
+          var(--glow-primary),
+          var(--glow-secondary)
+        );
+        box-shadow: 0 0 20px var(--glow-primary);
+        transition: width 0.5s;
+      }
+
+      button {
+        background: linear-gradient(
+          45deg,
+          var(--glow-primary),
+          var(--glow-secondary)
+        );
+        border: none;
+        padding: 15px 30px;
+        border-radius: 10px;
+        color: #000;
+        font-weight: bold;
+        cursor: pointer;
+        margin: 15px;
+        box-shadow: 0 0 20px rgba(0, 255, 255, 0.6);
+        transition: all 0.3s;
+        font-size: 1.1rem;
+      }
+
+      button:hover {
+        transform: scale(1.1);
+        box-shadow: 0 0 40px var(--glow-primary);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="theme-toggle" onclick="toggleTheme()"></div>
+
+      <h1>QUIZ PENGETAJUAN UMUM</h1>
+
+      <!-- Pilih Tingkat -->
+      <div id="level-selection" class="level-selection active">
+        <h2>Pilih Tingkat Kesulitan</h2>
+        <div class="level-grid">
+          <div class="card" onclick="selectLevel('SD')">
+            <img
+              src="https://png.pngtree.com/png-vector/20251001/ourlarge/pngtree-illustration-of-indonesian-elementary-school-students-in-uniform-standing-vector-png-image_17654447.webp"
+              alt="SD"
+            />
+            <h3>SD</h3>
+          </div>
+          <div class="card" onclick="selectLevel('SMP')">
+            <img
+              src="https://thumbs.dreamstime.com/z/indonesian-students-uniform-cartoon-vector-school-set-elementary-junior-high-104220103.jpg"
+              alt="SMP"
+            />
+            <h3>SMP</h3>
+          </div>
+          <div class="card" onclick="selectLevel('SMA')">
+            <img
+              src="https://static.vecteezy.com/system/resources/previews/003/584/362/non_2x/senior-high-school-student-in-indonesian-uniforms-senior-high-school-students-illustration-free-vector.jpg"
+              alt="SMA"
+            />
+            <h3>SMA</h3>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pilih Kategori -->
+      <div id="category-selection" class="category-selection">
+        <div class="home-btn" onclick="backToHome()">🏠</div>
+        <h2>Pilih Mata Pelajaran</h2>
+        <div class="category-grid">
+          <div class="card" onclick="startQuiz('mtk')">
+            <img
+              src="https://thumbs.dreamstime.com/b/glowing-calculator-icon-blue-purple-neon-outline-dark-blue-purple-gradient-background-neon-calculator-icon-400291236.jpg"
+              alt="MTK"
+            />
+            <h3>Matematika</h3>
+          </div>
+          <div class="card" onclick="startQuiz('inggris')">
+            <img
+              src="https://thumbs.dreamstime.com/b/futuristic-glowing-book-digital-knowledge-neon-red-blue-open-glows-vibrant-light-symbolizing-technological-advancement-351371189.jpg"
+              alt="Inggris"
+            />
+            <h3>Bahasa Inggris</h3>
+          </div>
+          <div class="card" onclick="startQuiz('indonesia')">
+            <img
+              src="https://thumbs.dreamstime.com/b/futuristic-glowing-robot-puppet-stands-dark-atmospheric-street-blending-tradition-tech-indonesian-wayang-neon-lights-391885736.jpg"
+              alt="Indonesia"
+            />
+            <h3>Bahasa Indonesia</h3>
+          </div>
+          <div class="card" onclick="startQuiz('ipa')">
+            <img
+              src="https://thumbs.dreamstime.com/b/glowing-neon-blue-atom-orbiting-electrons-centered-dark-sci-fi-environment-two-luminous-futuristic-platforms-flank-393547745.jpg"
+              alt="IPA"
+            />
+            <h3>IPA</h3>
+          </div>
+          <div class="card" onclick="startQuiz('ips')">
+            <img
+              src="https://thumbs.dreamstime.com/b/neon-glowing-world-map-bright-lines-discover-stunning-featuring-dots-modern-design-captures-essence-global-344150544.jpg"
+              alt="IPS"
+            />
+            <h3>IPS</h3>
+          </div>
+          <div class="card" onclick="startQuiz('umum')">
+            <img
+              src="https://thumbs.dreamstime.com/b/futuristic-digital-environment-evokes-curiosity-glowing-question-mark-stands-out-tech-inspired-space-image-332233828.jpg"
+              alt="Umum"
+            />
+            <h3>Pengetahuan Umum</h3>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quiz dan Hasil tetap sama seperti kode sebelumnya -->
+      <!-- (saya tidak ulang di sini karena panjang, tapi semua script dan bank soal 20 per kategori tetap persis) -->
+
+      <!-- Quiz -->
+      <div id="quiz-section" class="quiz-section">
+        <div class="home-btn" onclick="backToHome()">🏠</div>
+        <div class="progress-bar">
+          <div class="progress" id="progress"></div>
+        </div>
+        <p>Soal <span id="current-question">1</span> dari 20</p>
+        <div class="quiz-question" id="question"></div>
+        <div class="options" id="options"></div>
+        <button id="next-btn" style="display: none" onclick="nextQuestion()">
+          Soal Selanjutnya
+        </button>
+      </div>
+
+      <!-- Hasil -->
+      <div id="result-section" class="result-section">
+        <div class="home-btn" onclick="backToHome()">🏠</div>
+        <h2>Quiz Selesai!</h2>
+        <p>Skor Anda: <strong id="score-display"></strong></p>
+        <p class="predikat" id="predikat"></p>
+        <button onclick="restartQuiz()">Main Lagi (Kategori Sama)</button>
+        <button onclick="backToCategory()">Ganti Kategori</button>
+      </div>
+    </div>
+
+    <script>
+      if (localStorage.getItem("theme") === "light") {
+        document.body.classList.add("light-mode");
+      }
+
+      function toggleTheme() {
+        document.body.classList.toggle("light-mode");
+        localStorage.setItem(
+          "theme",
+          document.body.classList.contains("light-mode") ? "light" : "dark"
+        );
+      }
+
+      const bankSoal = {
+        SD: {
+          mtk: [
+            {
+              q: "5 + 7 = ...",
+              a: "C",
+              options: ["A. 10", "B. 11", "C. 12", "D. 13"],
+            },
+            {
+              q: "10 - 4 = ...",
+              a: "B",
+              options: ["A. 5", "B. 6", "C. 7", "D. 8"],
+            },
+            {
+              q: "6 × 3 = ...",
+              a: "D",
+              options: ["A. 15", "B. 16", "C. 17", "D. 18"],
+            },
+            {
+              q: "Bangun datar dengan 4 sisi sama panjang adalah...",
+              a: "A",
+              options: [
+                "A. Persegi",
+                "B. Persegi panjang",
+                "C. Segitiga",
+                "D. Lingkaran",
+              ],
+            },
+            {
+              q: "Satuan panjang lebih panjang dari meter adalah...",
+              a: "C",
+              options: ["A. cm", "B. mm", "C. km", "D. dm"],
+            },
+            {
+              q: "Jam 08.00 ditambah 3 jam menjadi...",
+              a: "B",
+              options: ["A. 10.00", "B. 11.00", "C. 12.00", "D. 09.00"],
+            },
+            {
+              q: "½ dari 20 adalah...",
+              a: "A",
+              options: ["A. 10", "B. 12", "C. 15", "D. 8"],
+            },
+            {
+              q: "Segitiga memiliki ... sudut",
+              a: "C",
+              options: ["A. 2", "B. 4", "C. 3", "D. 5"],
+            },
+            {
+              q: "20 : 4 = ...",
+              a: "B",
+              options: ["A. 6", "B. 5", "C. 4", "D. 24"],
+            },
+            {
+              q: "Luas persegi sisi 5 cm adalah...",
+              a: "D",
+              options: ["A. 10 cm²", "B. 15 cm²", "C. 20 cm²", "D. 25 cm²"],
+            },
+            {
+              q: "Segi enam memiliki ... sisi",
+              a: "C",
+              options: ["A. 4", "B. 5", "C. 6", "D. 8"],
+            },
+            {
+              q: "10 + 20 = ...",
+              a: "B",
+              options: ["A. 20", "B. 30", "C. 40", "D. 50"],
+            },
+            {
+              q: "Bangun datar tanpa sudut adalah...",
+              a: "D",
+              options: [
+                "A. Persegi",
+                "B. Segitiga",
+                "C. Jajar genjang",
+                "D. Lingkaran",
+              ],
+            },
+            {
+              q: "Satuan waktu adalah...",
+              a: "A",
+              options: ["A. jam", "B. meter", "C. kilogram", "D. liter"],
+            },
+            {
+              q: "8 × 5 = ...",
+              a: "C",
+              options: ["A. 35", "B. 40", "C. 40", "D. 45"],
+            },
+            {
+              q: "3/4 sama dengan desimal...",
+              a: "B",
+              options: ["A. 0.5", "B. 0.75", "C. 0.25", "D. 1"],
+            },
+            {
+              q: "Keliling persegi sisi 10 cm adalah...",
+              a: "D",
+              options: ["A. 20 cm", "B. 30 cm", "C. 40 cm", "D. 40 cm"],
+            },
+            {
+              q: "Ada ... hari dalam 1 minggu",
+              a: "C",
+              options: ["A. 5", "B. 6", "C. 7", "D. 8"],
+            },
+            {
+              q: "100 - 50 = ...",
+              a: "A",
+              options: ["A. 50", "B. 60", "C. 70", "D. 150"],
+            },
+            {
+              q: "Satuan berat standar adalah...",
+              a: "B",
+              options: ["A. meter", "B. kilogram", "C. liter", "D. jam"],
+            },
+          ],
+          inggris: [
+            {
+              q: "What color is the sky?",
+              a: "B",
+              options: ["A. Green", "B. Blue", "C. Red", "D. Yellow"],
+            },
+            {
+              q: "I ... a student.",
+              a: "A",
+              options: ["A. am", "B. is", "C. are", "D. was"],
+            },
+            {
+              q: "This is my ...",
+              a: "C",
+              options: ["A. books", "B. a book", "C. book", "D. the book"],
+            },
+            {
+              q: "How many fingers on one hand?",
+              a: "B",
+              options: ["A. 4", "B. 5", "C. 6", "D. 10"],
+            },
+            {
+              q: "The sun is ...",
+              a: "D",
+              options: ["A. cold", "B. small", "C. dark", "D. hot"],
+            },
+            {
+              q: "We eat with our ...",
+              a: "A",
+              options: ["A. mouth", "B. eyes", "C. ears", "D. nose"],
+            },
+            {
+              q: "A cat says ...",
+              a: "C",
+              options: ["A. woof", "B. quack", "C. meow", "D. moo"],
+            },
+            {
+              q: "School starts in the ...",
+              a: "B",
+              options: ["A. night", "B. morning", "C. evening", "D. afternoon"],
+            },
+            {
+              q: "There are 12 ... in a year",
+              a: "D",
+              options: ["A. days", "B. weeks", "C. hours", "D. months"],
+            },
+            {
+              q: "My mother's sister is my ...",
+              a: "A",
+              options: ["A. aunt", "B. uncle", "C. cousin", "D. grandmother"],
+            },
+            {
+              q: "We see with our ...",
+              a: "C",
+              options: ["A. nose", "B. mouth", "C. eyes", "D. ears"],
+            },
+            {
+              q: "Apple is a ...",
+              a: "B",
+              options: ["A. vegetable", "B. fruit", "C. drink", "D. meat"],
+            },
+            {
+              q: "How do you go to school?",
+              a: "A",
+              options: ["A. By bus", "B. By fly", "C. By swim", "D. By run"],
+            },
+            {
+              q: "The opposite of big is ...",
+              a: "D",
+              options: ["A. large", "B. huge", "C. tall", "D. small"],
+            },
+            {
+              q: "We sleep at ...",
+              a: "C",
+              options: ["A. morning", "B. afternoon", "C. night", "D. noon"],
+            },
+            {
+              q: "A baby dog is called a ...",
+              a: "B",
+              options: ["A. kitten", "B. puppy", "C. calf", "D. chick"],
+            },
+            {
+              q: "Water is ...",
+              a: "A",
+              options: ["A. liquid", "B. solid", "C. gas", "D. hard"],
+            },
+            {
+              q: "How many legs does a spider have?",
+              a: "D",
+              options: ["A. 6", "B. 4", "C. 10", "D. 8"],
+            },
+            {
+              q: "We write with a ...",
+              a: "C",
+              options: ["A. eraser", "B. ruler", "C. pencil", "D. book"],
+            },
+            {
+              q: "Today is Monday, tomorrow is ...",
+              a: "A",
+              options: ["A. Tuesday", "B. Wednesday", "C. Sunday", "D. Friday"],
+            },
+          ],
+          indonesia: [
+            {
+              q: "Ibukota Indonesia adalah...",
+              a: "C",
+              options: ["A. Surabaya", "B. Bandung", "C. Jakarta", "D. Medan"],
+            },
+            {
+              q: "Bahasa resmi Indonesia adalah...",
+              a: "A",
+              options: [
+                "A. Bahasa Indonesia",
+                "B. Bahasa Inggris",
+                "C. Bahasa Jawa",
+                "D. Bahasa Sunda",
+              ],
+            },
+            {
+              q: "Pancasila memiliki ... sila",
+              a: "B",
+              options: ["A. 4", "B. 5", "C. 6", "D. 7"],
+            },
+            {
+              q: "Hari Kemerdekaan Indonesia adalah tanggal...",
+              a: "A",
+              options: [
+                "A. 17 Agustus",
+                "B. 1 Juni",
+                "C. 10 November",
+                "D. 28 Oktober",
+              ],
+            },
+            {
+              q: "Gunung tertinggi di Indonesia adalah...",
+              a: "D",
+              options: ["A. Merapi", "B. Rinjani", "C. Semeru", "D. Carstensz"],
+            },
+            {
+              q: "Presiden pertama Indonesia adalah...",
+              a: "B",
+              options: [
+                "A. Habibie",
+                "B. Soekarno",
+                "C. Soeharto",
+                "D. Megawati",
+              ],
+            },
+            {
+              q: "Lagu kebangsaan Indonesia adalah...",
+              a: "C",
+              options: [
+                "A. Hari Merdeka",
+                "B. Maju Tak Gentar",
+                "C. Indonesia Raya",
+                "D. Rayuan Pulau Kelapa",
+              ],
+            },
+            {
+              q: "Bendera Indonesia disebut...",
+              a: "A",
+              options: [
+                "A. Sang Saka Merah Putih",
+                "B. Bendera Merah Putih",
+                "C. Sang Merah Putih",
+                "D. Bendera Pusaka",
+              ],
+            },
+            {
+              q: "Pulau terbesar di Indonesia adalah...",
+              a: "D",
+              options: [
+                "A. Jawa",
+                "B. Sumatra",
+                "C. Sulawesi",
+                "D. Kalimantan",
+              ],
+            },
+            {
+              q: "Ada ... provinsi di Indonesia (2024)",
+              a: "B",
+              options: ["A. 34", "B. 38", "C. 27", "D. 33"],
+            },
+            {
+              q: "Mata uang Indonesia adalah...",
+              a: "C",
+              options: ["A. Dollar", "B. Ringgit", "C. Rupiah", "D. Yen"],
+            },
+            {
+              q: "Hewan nasional Indonesia adalah...",
+              a: "A",
+              options: ["A. Komodo", "B. Harimau", "C. Gajah", "D. Orangutan"],
+            },
+            {
+              q: "Sungai terpanjang di Indonesia adalah...",
+              a: "B",
+              options: [
+                "A. Citarum",
+                "B. Kapuas",
+                "C. Bengawan Solo",
+                "D. Brantas",
+              ],
+            },
+            {
+              q: "Burung Garuda adalah lambang...",
+              a: "D",
+              options: [
+                "A. Malaysia",
+                "B. Thailand",
+                "C. Singapura",
+                "D. Indonesia",
+              ],
+            },
+            {
+              q: "Candi Borobudur terletak di...",
+              a: "C",
+              options: [
+                "A. Jakarta",
+                "B. Bali",
+                "C. Yogyakarta",
+                "D. Surabaya",
+              ],
+            },
+            {
+              q: "Tari tradisional dari Bali adalah...",
+              a: "A",
+              options: ["A. Kecak", "B. Saman", "C. Jaipong", "D. Pendet"],
+            },
+            {
+              q: "Pakaian adat Jawa adalah...",
+              a: "B",
+              options: [
+                "A. Ulos",
+                "B. Kebaya",
+                "C. Baju Bodo",
+                "D. Sasirangan",
+              ],
+            },
+            {
+              q: "Makanan khas Indonesia adalah...",
+              a: "D",
+              options: ["A. Pizza", "B. Sushi", "C. Burger", "D. Rendang"],
+            },
+            {
+              q: "Bunga nasional Indonesia adalah...",
+              a: "C",
+              options: [
+                "A. Melati",
+                "B. Anggrek",
+                "C. Rafflesia",
+                "D. Edelweis",
+              ],
+            },
+            {
+              q: "Indonesia terletak di benua...",
+              a: "A",
+              options: ["A. Asia", "B. Afrika", "C. Eropa", "D. Amerika"],
+            },
+          ],
+          ipa: [
+            {
+              q: "Hewan yang bernapas dengan paru-paru adalah...",
+              a: "B",
+              options: ["A. Ikan", "B. Katak dewasa", "C. Cacing", "D. Udang"],
+            },
+            {
+              q: "Tumbuhan menghasilkan makanan melalui proses...",
+              a: "C",
+              options: [
+                "A. Bernapas",
+                "B. Berkembang biak",
+                "C. Fotosintesis",
+                "D. Transpirasi",
+              ],
+            },
+            {
+              q: "Planet terdekat dengan matahari adalah...",
+              a: "A",
+              options: ["A. Merkurius", "B. Venus", "C. Bumi", "D. Mars"],
+            },
+            {
+              q: "Air mendidih pada suhu...",
+              a: "D",
+              options: ["A. 0°C", "B. 50°C", "C. 80°C", "D. 100°C"],
+            },
+            {
+              q: "Bagian tumbuhan yang menyerap air adalah...",
+              a: "B",
+              options: ["A. Daun", "B. Akar", "C. Batang", "D. Bunga"],
+            },
+            {
+              q: "Zat yang diperlukan tumbuhan untuk fotosintesis adalah...",
+              a: "C",
+              options: [
+                "A. Oksigen",
+                "B. Nitrogen",
+                "C. Karbon dioksida",
+                "D. Hidrogen",
+              ],
+            },
+            {
+              q: "Hewan yang termasuk mamalia adalah...",
+              a: "A",
+              options: ["A. Paus", "B. Ular", "C. Katak", "D. Burung"],
+            },
+            {
+              q: "Gaya tarik bumi disebut...",
+              a: "D",
+              options: ["A. Magnet", "B. Listrik", "C. Gesek", "D. Gravitasi"],
+            },
+            {
+              q: "Benda yang dapat mengapung di air karena...",
+              a: "B",
+              options: ["A. Berat", "B. Ringan", "C. Besar", "D. Kecil"],
+            },
+            {
+              q: "Siklus air disebut juga...",
+              a: "C",
+              options: [
+                "A. Daur ulang",
+                "B. Siklus makanan",
+                "C. Hidrologi",
+                "D. Fotosintesis",
+              ],
+            },
+            {
+              q: "Organ pencernaan manusia yang pertama adalah...",
+              a: "A",
+              options: ["A. Mulut", "B. Lambung", "C. Usus", "D. Kerongkongan"],
+            },
+            {
+              q: "Planet yang memiliki cincin adalah...",
+              a: "D",
+              options: ["A. Bumi", "B. Mars", "C. Venus", "D. Saturnus"],
+            },
+            {
+              q: "Cahaya matahari sampai ke bumi dalam waktu...",
+              a: "B",
+              options: ["A. 1 menit", "B. 8 menit", "C. 1 jam", "D. 1 hari"],
+            },
+            {
+              q: "Hewan yang mengalami metamorfosis sempurna adalah...",
+              a: "C",
+              options: ["A. Kecoak", "B. Belalang", "C. Kupu-kupu", "D. Ayam"],
+            },
+            {
+              q: "Sumber energi utama bumi adalah...",
+              a: "A",
+              options: ["A. Matahari", "B. Angin", "C. Air", "D. Minyak bumi"],
+            },
+            {
+              q: "Alat ukur panjang adalah...",
+              a: "D",
+              options: [
+                "A. Termometer",
+                "B. Timbangan",
+                "C. Jam",
+                "D. Penggaris",
+              ],
+            },
+            {
+              q: "Wujud zat ada tiga, yaitu padat, cair, dan...",
+              a: "C",
+              options: ["A. Lunak", "B. Keras", "C. Gas", "D. Lembut"],
+            },
+            {
+              q: "Rantai makanan dimulai dari...",
+              a: "B",
+              options: [
+                "A. Karnivor",
+                "B. Produsen",
+                "C. Konsumen",
+                "D. Dekomposer",
+              ],
+            },
+            {
+              q: "Oksigen dihasilkan oleh...",
+              a: "A",
+              options: ["A. Tumbuhan", "B. Hewan", "C. Batu", "D. Air"],
+            },
+            {
+              q: "Bulan mengelilingi bumi disebut...",
+              a: "C",
+              options: [
+                "A. Rotasi",
+                "B. Translas",
+                "C. Revolusi",
+                "D. Gerhana",
+              ],
+            },
+          ],
+          ips: [
+            {
+              q: "Ibukota Indonesia adalah...",
+              a: "C",
+              options: ["A. Surabaya", "B. Bandung", "C. Jakarta", "D. Medan"],
+            },
+            {
+              q: "Benua terbesar di dunia adalah...",
+              a: "A",
+              options: ["A. Asia", "B. Afrika", "C. Eropa", "D. Amerika"],
+            },
+            {
+              q: "Samudra terbesar di dunia adalah...",
+              a: "D",
+              options: ["A. Atlantik", "B. Hindia", "C. Arktik", "D. Pasifik"],
+            },
+            {
+              q: "Gunung tertinggi di dunia adalah...",
+              a: "B",
+              options: [
+                "A. Kilimanjaro",
+                "B. Everest",
+                "C. Fuji",
+                "D. Rinjani",
+              ],
+            },
+            {
+              q: "Sungai terpanjang di dunia adalah...",
+              a: "C",
+              options: ["A. Amazon", "B. Yangtze", "C. Nil", "D. Mississippi"],
+            },
+            {
+              q: "Negara dengan penduduk terbanyak adalah...",
+              a: "A",
+              options: ["A. China", "B. India", "C. Amerika", "D. Indonesia"],
+            },
+            {
+              q: "Indonesia memiliki ... pulau besar",
+              a: "B",
+              options: ["A. 4", "B. 5", "C. 6", "D. 7"],
+            },
+            {
+              q: "Letak Indonesia berada di antara dua benua yaitu...",
+              a: "D",
+              options: [
+                "A. Asia-Afrika",
+                "B. Australia-Amerika",
+                "C. Eropa-Afrika",
+                "D. Asia-Australia",
+              ],
+            },
+            {
+              q: "Garis khatulistiwa melintasi...",
+              a: "C",
+              options: [
+                "A. Kutub Utara",
+                "B. Kutub Selatan",
+                "C. Indonesia",
+                "D. Amerika",
+              ],
+            },
+            {
+              q: "ASEAN beranggotakan ... negara",
+              a: "A",
+              options: ["A. 10", "B. 8", "C. 12", "D. 15"],
+            },
+            {
+              q: "Pahlawan nasional yang dijuluki 'Bung Karno' adalah...",
+              a: "B",
+              options: [
+                "A. Mohammad Hatta",
+                "B. Soekarno",
+                "C. Soedirman",
+                "D. Ki Hajar Dewantara",
+              ],
+            },
+            {
+              q: "Candi Borobudur merupakan peninggalan kerajaan...",
+              a: "C",
+              options: [
+                "A. Sriwijaya",
+                "B. Majapahit",
+                "C. Mataram Kuno",
+                "D. Singasari",
+              ],
+            },
+            {
+              q: "Kerajaan Islam terbesar di Indonesia adalah...",
+              a: "D",
+              options: [
+                "A. Mataram",
+                "B. Sriwijaya",
+                "C. Majapahit",
+                "D. Demak",
+              ],
+            },
+            {
+              q: "Hari Pahlawan diperingati setiap tanggal...",
+              a: "A",
+              options: [
+                "A. 10 November",
+                "B. 17 Agustus",
+                "C. 1 Juni",
+                "D. 28 Oktober",
+              ],
+            },
+            {
+              q: "Penduduk Indonesia mayoritas beragama...",
+              a: "B",
+              options: ["A. Kristen", "B. Islam", "C. Hindu", "D. Buddha"],
+            },
+            {
+              q: "Semboyan Indonesia adalah...",
+              a: "C",
+              options: [
+                "A. Bersatu Kita Teguh",
+                "B. Satu untuk Semua",
+                "C. Bhinneka Tunggal Ika",
+                "D. Persatuan Indonesia",
+              ],
+            },
+            {
+              q: "Ekonomi Indonesia banyak mengandalkan sektor...",
+              a: "D",
+              options: [
+                "A. Teknologi",
+                "B. Manufaktur",
+                "C. Jasa",
+                "D. Pertanian",
+              ],
+            },
+            {
+              q: "Batik adalah warisan budaya dari...",
+              a: "A",
+              options: [
+                "A. Indonesia",
+                "B. Malaysia",
+                "C. Thailand",
+                "D. India",
+              ],
+            },
+            {
+              q: "Tari Saman berasal dari...",
+              a: "B",
+              options: ["A. Jawa", "B. Aceh", "C. Bali", "D. Papua"],
+            },
+            {
+              q: "Wayang kulit berasal dari...",
+              a: "C",
+              options: ["A. Bali", "B. Sumatra", "C. Jawa", "D. Kalimantan"],
+            },
+          ],
+          umum: [
+            {
+              q: "Hari Kemerdekaan Indonesia adalah...",
+              a: "A",
+              options: [
+                "A. 17 Agustus",
+                "B. 1 Juni",
+                "C. 10 November",
+                "D. 28 Oktober",
+              ],
+            },
+            {
+              q: "Ibukota Indonesia adalah...",
+              a: "C",
+              options: [
+                "A. Surabaya",
+                "B. Bandung",
+                "C. Jakarta",
+                "D. Nusantara",
+              ],
+            },
+            {
+              q: "Presiden Indonesia saat ini (2024) adalah...",
+              a: "B",
+              options: ["A. Jokowi", "B. Prabowo", "C. Ganjar", "D. Anies"],
+            },
+            {
+              q: "Lagu Indonesia Raya diciptakan oleh...",
+              a: "D",
+              options: [
+                "A. Ismail Marzuki",
+                "B. Sudharnoto",
+                "C. Cornel Simanjuntak",
+                "D. W.R. Supratman",
+              ],
+            },
+            {
+              q: "Jumlah provinsi di Indonesia (2024) adalah...",
+              a: "B",
+              options: ["A. 34", "B. 38", "C. 27", "D. 33"],
+            },
+            {
+              q: "Gunung tertinggi di Indonesia adalah...",
+              a: "A",
+              options: [
+                "A. Puncak Jaya",
+                "B. Rinjani",
+                "C. Merapi",
+                "D. Semeru",
+              ],
+            },
+            {
+              q: "Mata uang Indonesia adalah...",
+              a: "C",
+              options: ["A. Dollar", "B. Ringgit", "C. Rupiah", "D. Yen"],
+            },
+            {
+              q: "Bendera Indonesia terdiri dari warna...",
+              a: "D",
+              options: [
+                "A. Merah-Biru",
+                "B. Putih-Hijau",
+                "C. Kuning-Hitam",
+                "D. Merah-Putih",
+              ],
+            },
+            {
+              q: "Hewan endemik Indonesia adalah...",
+              a: "A",
+              options: ["A. Komodo", "B. Panda", "C. Kangguru", "D. Koala"],
+            },
+            {
+              q: "Candi terbesar di Indonesia adalah...",
+              a: "B",
+              options: ["A. Prambanan", "B. Borobudur", "C. Mendut", "D. Sewu"],
+            },
+            {
+              q: "Tari tradisional Bali adalah...",
+              a: "C",
+              options: ["A. Saman", "B. Jaipong", "C. Kecak", "D. Tor-tor"],
+            },
+            {
+              q: "Makanan yang dinobatkan sebagai terlezat di dunia adalah...",
+              a: "D",
+              options: ["A. Nasi Goreng", "B. Sate", "C. Soto", "D. Rendang"],
+            },
+            {
+              q: "Pulau Bali terkenal dengan...",
+              a: "A",
+              options: [
+                "A. Pantai",
+                "B. Gunung berapi",
+                "C. Hutan hujan",
+                "D. Gurun",
+              ],
+            },
+            {
+              q: "Danau terbesar di Indonesia adalah...",
+              a: "B",
+              options: [
+                "A. Tiga Warna",
+                "B. Toba",
+                "C. Sentani",
+                "D. Maninjau",
+              ],
+            },
+            {
+              q: "Suku terbesar di Indonesia adalah...",
+              a: "C",
+              options: ["A. Batak", "B. Minang", "C. Jawa", "D. Sunda"],
+            },
+            {
+              q: "Alat musik tradisional dari Jawa adalah...",
+              a: "D",
+              options: [
+                "A. Sasando",
+                "B. Angklung",
+                "C. Talempong",
+                "D. Gamelan",
+              ],
+            },
+            {
+              q: "Festival budaya tahunan di Bali adalah...",
+              a: "A",
+              options: [
+                "A. Nyepi",
+                "B. Sekaten",
+                "C. Tabuik",
+                "D. Yadnya Kasada",
+              ],
+            },
+            {
+              q: "Monumen nasional Indonesia adalah...",
+              a: "B",
+              options: [
+                "A. Tugu Jogja",
+                "B. Monas",
+                "C. Tugu Pahlawan",
+                "D. Patung Garuda",
+              ],
+            },
+            {
+              q: "Indonesia berada di zona waktu...",
+              a: "C",
+              options: ["A. 1 zona", "B. 2 zona", "C. 3 zona", "D. 4 zona"],
+            },
+            {
+              q: "Bunga nasional Indonesia adalah...",
+              a: "A",
+              options: [
+                "A. Melati",
+                "B. Anggrek Bulan",
+                "C. Raflesia",
+                "D. Edelweis",
+              ],
+            },
+          ],
+        },
+        SMP: {
+          mtk: [
+            {
+              q: "Akar kuadrat dari 144 adalah...",
+              a: "C",
+              options: ["A. 10", "B. 11", "C. 12", "D. 14"],
+            },
+            {
+              q: "Nilai x jika 3x - 7 = 14 adalah...",
+              a: "B",
+              options: ["A. 5", "B. 7", "C. 9", "D. 21"],
+            },
+            {
+              q: "Luas lingkaran jari-jari 7 cm (π=22/7) adalah...",
+              a: "D",
+              options: ["A. 144 cm²", "B. 154 cm²", "C. 164 cm²", "D. 154 cm²"],
+            },
+            {
+              q: "FPB dari 18 dan 24 adalah...",
+              a: "C",
+              options: ["A. 3", "B. 4", "C. 6", "D. 72"],
+            },
+            {
+              q: "KPK dari 12 dan 15 adalah...",
+              a: "B",
+              options: ["A. 30", "B. 60", "C. 180", "D. 3"],
+            },
+            {
+              q: "Sin 30° = ...",
+              a: "A",
+              options: ["A. 1/2", "B. √3/2", "C. 1", "D. 0"],
+            },
+            {
+              q: "Volume kubus sisi 6 cm adalah...",
+              a: "D",
+              options: ["A. 18 cm³", "B. 36 cm³", "C. 216 cm³", "D. 216 cm³"],
+            },
+            {
+              q: "Persamaan garis y = 2x + 3 memotong sumbu Y di...",
+              a: "C",
+              options: ["A. (2,0)", "B. (0,2)", "C. (0,3)", "D. (3,0)"],
+            },
+            {
+              q: "Rata-rata dari 10, 20, 30 adalah...",
+              a: "B",
+              options: ["A. 15", "B. 20", "C. 25", "D. 60"],
+            },
+            {
+              q: "Bilangan prima antara 10 dan 20 adalah...",
+              a: "D",
+              options: [
+                "A. 11, 13",
+                "B. 11, 13, 17",
+                "C. 11, 13, 17, 19",
+                "D. 11, 13, 17, 19",
+              ],
+            },
+            {
+              q: "Luas jajar genjang alas 10 cm tinggi 5 cm adalah...",
+              a: "A",
+              options: ["A. 50 cm²", "B. 30 cm²", "C. 100 cm²", "D. 15 cm²"],
+            },
+            {
+              q: "Cos 60° = ...",
+              a: "B",
+              options: ["A. √3/2", "B. 1/2", "C. 1", "D. 0"],
+            },
+            {
+              q: "Keliling segitiga sama sisi sisi 8 cm adalah...",
+              a: "C",
+              options: ["A. 16 cm", "B. 24 cm", "C. 24 cm", "D. 32 cm"],
+            },
+            {
+              q: "Nilai mutlak dari -15 adalah...",
+              a: "D",
+              options: ["A. -15", "B. 0", "C. 30", "D. 15"],
+            },
+            {
+              q: "1 km = ... meter",
+              a: "C",
+              options: ["A. 10", "B. 100", "C. 1000", "D. 10000"],
+            },
+            {
+              q: "Teorema Pythagoras untuk siku-siku adalah...",
+              a: "A",
+              options: [
+                "A. a² + b² = c²",
+                "B. a + b = c",
+                "C. a² - b² = c²",
+                "D. a × b = c",
+              ],
+            },
+            {
+              q: "Median dari data 3, 5, 7, 9, 11 adalah...",
+              a: "B",
+              options: ["A. 5", "B. 7", "C. 9", "D. 35"],
+            },
+            {
+              q: "Tan 45° = ...",
+              a: "D",
+              options: ["A. 0", "B. 1/2", "C. √3/2", "D. 1"],
+            },
+            {
+              q: "Volume tabung jari-jari 7 cm tinggi 10 cm (π=22/7) adalah...",
+              a: "C",
+              options: [
+                "A. 440 cm³",
+                "B. 1540 cm³",
+                "C. 1540 cm³",
+                "D. 220 cm³",
+              ],
+            },
+            {
+              q: "Sudut pelurus adalah ... derajat",
+              a: "A",
+              options: ["A. 180", "B. 90", "C. 360", "D. 45"],
+            },
+          ],
+          inggris: [
+            {
+              q: "She ... to school every day.",
+              a: "B",
+              options: ["A. go", "B. goes", "C. going", "D. went"],
+            },
+            {
+              q: "Yesterday I ... a movie.",
+              a: "D",
+              options: ["A. watch", "B. watches", "C. watching", "D. watched"],
+            },
+            {
+              q: "The plural of 'child' is...",
+              a: "C",
+              options: ["A. childs", "B. childes", "C. children", "D. child"],
+            },
+            {
+              q: "My brother ... football.",
+              a: "A",
+              options: ["A. plays", "B. play", "C. playing", "D. played"],
+            },
+            {
+              q: "There ... many books on the table.",
+              a: "B",
+              options: ["A. is", "B. are", "C. was", "D. were"],
+            },
+            {
+              q: "The opposite of 'happy' is...",
+              a: "D",
+              options: ["A. glad", "B. joyful", "C. cheerful", "D. sad"],
+            },
+            {
+              q: "We use ... to ask about time.",
+              a: "C",
+              options: ["A. Where", "B. Who", "C. What time", "D. Why"],
+            },
+            {
+              q: "He is ... than his sister.",
+              a: "A",
+              options: ["A. taller", "B. tall", "C. tallest", "D. more tall"],
+            },
+            {
+              q: "I have been studying ... two hours.",
+              a: "B",
+              options: ["A. since", "B. for", "C. ago", "D. from"],
+            },
+            {
+              q: "The capital of England is...",
+              a: "C",
+              options: ["A. New York", "B. Paris", "C. London", "D. Sydney"],
+            },
+            {
+              q: "We ... go to the beach tomorrow.",
+              a: "D",
+              options: ["A. can", "B. must", "C. should", "D. will"],
+            },
+            {
+              q: "The past tense of 'go' is...",
+              a: "A",
+              options: ["A. went", "B. goes", "C. going", "D. gone"],
+            },
+            {
+              q: "She ... English very well.",
+              a: "B",
+              options: ["A. speak", "B. speaks", "C. speaking", "D. spoke"],
+            },
+            {
+              q: "There is ... apple on the table.",
+              a: "C",
+              options: ["A. a", "B. the", "C. an", "D. -"],
+            },
+            {
+              q: "They ... playing football now.",
+              a: "D",
+              options: ["A. is", "B. was", "C. am", "D. are"],
+            },
+            {
+              q: "The superlative of 'good' is...",
+              a: "A",
+              options: ["A. best", "B. better", "C. goodest", "D. more good"],
+            },
+            {
+              q: "I ... breakfast at 7 a.m.",
+              a: "B",
+              options: ["A. eats", "B. eat", "C. eating", "D. ate"],
+            },
+            {
+              q: "How ... sugar do you want?",
+              a: "C",
+              options: ["A. many", "B. much", "C. much", "D. few"],
+            },
+            {
+              q: "He has ... friends.",
+              a: "A",
+              options: ["A. a lot of", "B. much", "C. any", "D. little"],
+            },
+            {
+              q: "The day after Tuesday is...",
+              a: "D",
+              options: [
+                "A. Monday",
+                "B. Thursday",
+                "C. Friday",
+                "D. Wednesday",
+              ],
+            },
+          ],
+          indonesia: [
+            {
+              q: "Kalimat yang mengandung konotasi adalah...",
+              a: "B",
+              options: [
+                "A. Dia membeli buku baru",
+                "B. Dia berhati dingin",
+                "C. Rumah itu besar",
+                "D. Mobil itu cepat",
+              ],
+            },
+            {
+              q: "Antonim dari kata 'cerah' adalah...",
+              a: "C",
+              options: ["A. Terang", "B. Bersih", "C. Gelap", "D. Redup"],
+            },
+            {
+              q: "Sinonim kata 'indah' adalah...",
+              a: "A",
+              options: ["A. Cantik", "B. Jelek", "C. Buruk", "D. Kotor"],
+            },
+            {
+              q: "Majalah termasuk jenis teks...",
+              a: "D",
+              options: [
+                "A. Narasi",
+                "B. Deskripsi",
+                "C. Eksposisi",
+                "D. Jurnalistik",
+              ],
+            },
+            {
+              q: "Puisi memiliki bait dan...",
+              a: "B",
+              options: ["A. Paragraf", "B. Larik", "C. Kalimat", "D. Kata"],
+            },
+            {
+              q: "Unsur intrinsik cerpen adalah...",
+              a: "C",
+              options: [
+                "A. Biografi penulis",
+                "B. Sampul buku",
+                "C. Tema",
+                "D. Harga buku",
+              ],
+            },
+            {
+              q: "Kata 'kaki' dalam 'kaki gunung' adalah...",
+              a: "A",
+              options: [
+                "A. Majas personifikasi",
+                "B. Metafora",
+                "C. Hiperbola",
+                "D. Simile",
+              ],
+            },
+            {
+              q: "Struktur teks cerita pendek adalah...",
+              a: "D",
+              options: [
+                "A. Orientasi-klimaks-resolusi",
+                "B. Abstrak-orientasi",
+                "C. Pendahuluan-isi-penutup",
+                "D. Orientasi-komplikasi-resolusi",
+              ],
+            },
+            {
+              q: "Kata serapan dari bahasa Arab adalah...",
+              a: "B",
+              options: ["A. Televisi", "B. Sabun", "C. Komputer", "D. Radio"],
+            },
+            {
+              q: "Kalimat efektif harus memenuhi kaidah...",
+              a: "C",
+              options: [
+                "A. Ejaan",
+                "B. Huruf kapital",
+                "C. Kepaduan",
+                "D. Tanda baca",
+              ],
+            },
+            {
+              q: "Ciri kebahasaan teks prosedur adalah...",
+              a: "A",
+              options: [
+                "A. Kata imperatif",
+                "B. Kata tanya",
+                "C. Kata sifat",
+                "D. Kata keterangan",
+              ],
+            },
+            {
+              q: "Pantun terdiri dari ... baris",
+              a: "D",
+              options: ["A. 2", "B. 3", "C. 6", "D. 4"],
+            },
+            {
+              q: "Majas perbandingan disebut...",
+              a: "B",
+              options: [
+                "A. Personifikasi",
+                "B. Metafora",
+                "C. Ironi",
+                "D. Repetisi",
+              ],
+            },
+            {
+              q: "Drama adalah karya sastra yang...",
+              a: "C",
+              options: [
+                "A. Dibaca",
+                "B. Didengar",
+                "C. Diperankan",
+                "D. Dilihat",
+              ],
+            },
+            {
+              q: "Kata 'mulia' termasuk kata...",
+              a: "A",
+              options: [
+                "A. Sifat",
+                "B. Benda",
+                "C. Keterangan",
+                "D. Penghubung",
+              ],
+            },
+            {
+              q: "Biografi adalah teks yang menceritakan...",
+              a: "D",
+              options: [
+                "A. Fiksi",
+                "B. Dongeng",
+                "C. Cerita rakyat",
+                "D. Riwayat hidup seseorang",
+              ],
+            },
+            {
+              q: "Teks laporan hasil observasi memiliki struktur...",
+              a: "B",
+              options: [
+                "A. Orientasi-klimaks",
+                "B. Definisi-klasifikasi-deskripsi",
+                "C. Pendahuluan-isi-penutup",
+                "D. Abstrak-reorientasi",
+              ],
+            },
+            {
+              q: "Kata baku dari 'aktifitas' adalah...",
+              a: "C",
+              options: [
+                "A. Aktivitas",
+                "B. Aktipitas",
+                "C. Aktivitas",
+                "D. Akfititas",
+              ],
+            },
+            {
+              q: "Majas yang melebih-lebihkan adalah...",
+              a: "A",
+              options: [
+                "A. Hiperbola",
+                "B. Personifikasi",
+                "C. Ironi",
+                "D. Eufemisme",
+              ],
+            },
+            {
+              q: "Struktur pantun adalah sampiran dan...",
+              a: "D",
+              options: ["A. Bait", "B. Larik", "C. Baris", "D. Isi"],
+            },
+          ],
+          ipa: [
+            {
+              q: "Gaya gravitasi bumi adalah...",
+              a: "C",
+              options: ["A. 8 m/s²", "B. 9 m/s²", "C. 10 m/s²", "D. 11 m/s²"],
+            },
+            {
+              q: "Organ pencernaan yang menghasilkan empedu adalah...",
+              a: "A",
+              options: [
+                "A. Hati",
+                "B. Pankreas",
+                "C. Lambung",
+                "D. Usus halus",
+              ],
+            },
+            {
+              q: "Proses pernapasan manusia melibatkan organ...",
+              a: "D",
+              options: [
+                "A. Trakea",
+                "B. Bronkus",
+                "C. Alveolus",
+                "D. Paru-paru",
+              ],
+            },
+            {
+              q: "Hukum Newton I disebut hukum...",
+              a: "B",
+              options: [
+                "A. Aksi-reaksi",
+                "B. Inersia",
+                "C. Percepatan",
+                "D. Gravitasi",
+              ],
+            },
+            {
+              q: "Rantai makanan dimulai dari...",
+              a: "C",
+              options: [
+                "A. Konsumen",
+                "B. Dekomposer",
+                "C. Produsen",
+                "D. Karnivor",
+              ],
+            },
+            {
+              q: "Pemantulan cahaya sempurna terjadi pada...",
+              a: "A",
+              options: [
+                "A. Cermin datar",
+                "B. Kaca buram",
+                "C. Dinding",
+                "D. Air",
+              ],
+            },
+            {
+              q: "Satuan arus listrik adalah...",
+              a: "D",
+              options: ["A. Volt", "B. Ohm", "C. Watt", "D. Ampere"],
+            },
+            {
+              q: "Sistem ekskresi manusia terdiri dari...",
+              a: "B",
+              options: ["A. Paru-paru", "B. Ginjal", "C. Hati", "D. Usus"],
+            },
+            {
+              q: "Gelombang bunyi termasuk gelombang...",
+              a: "C",
+              options: [
+                "A. Transversal",
+                "B. Elektromagnetik",
+                "C. Longitudinal",
+                "D. Mekanik",
+              ],
+            },
+            {
+              q: "Fotosintesis menghasilkan...",
+              a: "A",
+              options: [
+                "A. Glukosa dan O2",
+                "B. CO2 dan H2O",
+                "C. Protein",
+                "D. Lemak",
+              ],
+            },
+            {
+              q: "Planet yang memiliki satelit terbanyak adalah...",
+              a: "D",
+              options: ["A. Bumi", "B. Mars", "C. Venus", "D. Jupiter"],
+            },
+            {
+              q: "Tekanan udara diukur dengan...",
+              a: "B",
+              options: [
+                "A. Termometer",
+                "B. Barometer",
+                "C. Higrometer",
+                "D. Anemometer",
+              ],
+            },
+            {
+              q: "Hewan yang mengalami metamorfosis tidak sempurna adalah...",
+              a: "C",
+              options: ["A. Kupu-kupu", "B. Nyamuk", "C. Kecoa", "D. Katak"],
+            },
+            {
+              q: "Listrik statis terjadi karena...",
+              a: "A",
+              options: [
+                "A. Gesekan",
+                "B. Induksi",
+                "C. Konduksi",
+                "D. Radiasi",
+              ],
+            },
+            {
+              q: "pH air murni adalah...",
+              a: "D",
+              options: ["A. 0", "B. 14", "C. 5", "D. 7"],
+            },
+            {
+              q: "Jaring-jaring makanan lebih kompleks daripada...",
+              a: "B",
+              options: [
+                "A. Piramida makanan",
+                "B. Rantai makanan",
+                "C. Daur biogeokimia",
+                "D. Ekosistem",
+              ],
+            },
+            {
+              q: "Alat optik yang menggunakan lensa cembung adalah...",
+              a: "C",
+              options: ["A. Kamera", "B. Lup", "C. Mikroskop", "D. Teropong"],
+            },
+            {
+              q: "Getaran per detik disebut...",
+              a: "A",
+              options: [
+                "A. Frekuensi",
+                "B. Amplitudo",
+                "C. Periode",
+                "D. Panjang gelombang",
+              ],
+            },
+            {
+              q: "Reaksi kimia yang menyerap panas disebut...",
+              a: "D",
+              options: [
+                "A. Eksoterm",
+                "B. Endoterm",
+                "C. Netral",
+                "D. Endoterm",
+              ],
+            },
+            {
+              q: "Unsur dengan simbol Fe adalah...",
+              a: "B",
+              options: ["A. Emas", "B. Besi", "C. Perak", "D. Tembaga"],
+            },
+          ],
+          ips: [
+            {
+              q: "ASEAN didirikan pada tanggal...",
+              a: "A",
+              options: [
+                "A. 8 Agustus 1967",
+                "B. 17 Agustus 1945",
+                "C. 10 November 1945",
+                "D. 28 Oktober 1928",
+              ],
+            },
+            {
+              q: "Kerajaan Hindu tertua di Indonesia adalah...",
+              a: "C",
+              options: [
+                "A. Majapahit",
+                "B. Sriwijaya",
+                "C. Kutai",
+                "D. Tarumanegara",
+              ],
+            },
+            {
+              q: "Proklamasi kemerdekaan Indonesia dibacakan oleh...",
+              a: "D",
+              options: [
+                "A. Mohammad Hatta",
+                "B. Sutan Sjahrir",
+                "C. Ki Hajar Dewantara",
+                "D. Soekarno",
+              ],
+            },
+            {
+              q: "Letak astronomis Indonesia adalah...",
+              a: "B",
+              options: [
+                "A. 6°LU - 11°LS",
+                "B. 6°LU - 11°LS dan 95°BT - 141°BT",
+                "C. 0° - 10°LU",
+                "D. 95°BT - 141°BT",
+              ],
+            },
+            {
+              q: "Batas wilayah Indonesia sebelah utara adalah...",
+              a: "A",
+              options: [
+                "A. Malaysia",
+                "B. Papua Nugini",
+                "C. Australia",
+                "D. Timor Leste",
+              ],
+            },
+            {
+              q: "Perekonomian Indonesia termasuk sistem...",
+              a: "C",
+              options: [
+                "A. Kapitalis",
+                "B. Sosialis",
+                "C. Pancasila",
+                "D. Komunis",
+              ],
+            },
+            {
+              q: "Pahlawan yang dijuluki 'Bung Tomo' berperan dalam pertempuran...",
+              a: "D",
+              options: [
+                "A. Bandung Lautan Api",
+                "B. Puputan Bali",
+                "C. Perang Diponegoro",
+                "D. 10 November",
+              ],
+            },
+            {
+              q: "Kerajaan Buddha terbesar di Indonesia adalah...",
+              a: "B",
+              options: [
+                "A. Majapahit",
+                "B. Sriwijaya",
+                "C. Mataram Kuno",
+                "D. Singasari",
+              ],
+            },
+            {
+              q: "Konstitusi Indonesia adalah...",
+              a: "A",
+              options: [
+                "A. UUD 1945",
+                "B. Piagam Jakarta",
+                "C. Pancasila",
+                "D. GBHN",
+              ],
+            },
+            {
+              q: "Indonesia memiliki ... zona waktu",
+              a: "C",
+              options: ["A. 1", "B. 2", "C. 3", "D. 4"],
+            },
+            {
+              q: "Semboyan Bhinneka Tunggal Ika berasal dari kitab...",
+              a: "D",
+              options: [
+                "A. Negarakertagama",
+                "B. Pararaton",
+                "C. Bharatayudha",
+                "D. Sutasoma",
+              ],
+            },
+            {
+              q: "Peristiwa Rengasdengklok bertujuan untuk...",
+              a: "B",
+              options: [
+                "A. Menghancurkan Jepang",
+                "B. Mempercepat proklamasi",
+                "C. Membentuk PETA",
+                "D. Menyerah kepada sekutu",
+              ],
+            },
+            {
+              q: "Lembaga tinggi negara Indonesia adalah...",
+              a: "A",
+              options: ["A. MPR", "B. DPR", "C. DPD", "D. MK"],
+            },
+            {
+              q: "Penduduk Indonesia terbanyak berada di pulau...",
+              a: "C",
+              options: [
+                "A. Sumatra",
+                "B. Kalimantan",
+                "C. Jawa",
+                "D. Sulawesi",
+              ],
+            },
+            {
+              q: "Bentuk negara Indonesia adalah...",
+              a: "D",
+              options: [
+                "A. Federal",
+                "B. Konfederasi",
+                "C. Kesatuan",
+                "D. Republik",
+              ],
+            },
+            {
+              q: "Sistem pemerintahan Indonesia adalah...",
+              a: "A",
+              options: [
+                "A. Presidensial",
+                "B. Parlementer",
+                "C. Monarki",
+                "D. Diktator",
+              ],
+            },
+            {
+              q: "Hak warga negara atas pendidikan diatur dalam pasal...",
+              a: "B",
+              options: ["A. 28", "B. 31", "C. 27", "D. 34"],
+            },
+            {
+              q: "Organisasi dunia yang menjaga perdamaian adalah...",
+              a: "C",
+              options: ["A. ASEAN", "B. NATO", "C. PBB", "D. WTO"],
+            },
+            {
+              q: "Perjuangan diplomasi Indonesia dipimpin oleh...",
+              a: "D",
+              options: [
+                "A. Soekarno",
+                "B. Sjahrir",
+                "C. Hatta",
+                "D. Mohammad Hatta",
+              ],
+            },
+            {
+              q: "Globalisasi ditandai dengan kemajuan di bidang...",
+              a: "A",
+              options: [
+                "A. Teknologi informasi",
+                "B. Pertanian",
+                "C. Perikanan",
+                "D. Peternakan",
+              ],
+            },
+          ],
+          umum: [
+            {
+              q: "Ibukota negara ASEAN yang berawalan 'B' adalah...",
+              a: "C",
+              options: [
+                "A. Bangkok",
+                "B. Bandar Seri Begawan",
+                "C. Brunei",
+                "D. Phnom Penh",
+              ],
+            },
+            {
+              q: "Gunung berapi aktif terbanyak di dunia berada di...",
+              a: "B",
+              options: ["A. Jepang", "B. Indonesia", "C. Italia", "D. Amerika"],
+            },
+            {
+              q: "Pendiri Google adalah...",
+              a: "D",
+              options: [
+                "A. Bill Gates",
+                "B. Steve Jobs",
+                "C. Mark Zuckerberg",
+                "D. Larry Page & Sergey Brin",
+              ],
+            },
+            {
+              q: "Olahraga yang menggunakan raket adalah...",
+              a: "A",
+              options: [
+                "A. Bulutangkis",
+                "B. Sepak bola",
+                "C. Bola voli",
+                "D. Basket",
+              ],
+            },
+            {
+              q: "Film Avatar disutradarai oleh...",
+              a: "C",
+              options: [
+                "A. Steven Spielberg",
+                "B. Christopher Nolan",
+                "C. James Cameron",
+                "D. Peter Jackson",
+              ],
+            },
+            {
+              q: "Planet yang dikenal sebagai planet merah adalah...",
+              a: "B",
+              options: ["A. Venus", "B. Mars", "C. Jupiter", "D. Saturnus"],
+            },
+            {
+              q: "Penemu lampu pijar adalah...",
+              a: "D",
+              options: [
+                "A. Alexander Graham Bell",
+                "B. Nikola Tesla",
+                "C. Albert Einstein",
+                "D. Thomas Edison",
+              ],
+            },
+            {
+              q: "Laut terdalam di dunia adalah...",
+              a: "A",
+              options: [
+                "A. Palung Mariana",
+                "B. Laut Mati",
+                "C. Laut Kaspia",
+                "D. Danau Baikal",
+              ],
+            },
+            {
+              q: "Pemenang Piala Dunia 2022 adalah...",
+              a: "C",
+              options: ["A. Brasil", "B. Prancis", "C. Argentina", "D. Jerman"],
+            },
+            {
+              q: "Pendiri Facebook adalah...",
+              a: "B",
+              options: [
+                "A. Elon Musk",
+                "B. Mark Zuckerberg",
+                "C. Jack Dorsey",
+                "D. Jeff Bezos",
+              ],
+            },
+            {
+              q: "Gunung tertinggi di dunia adalah...",
+              a: "A",
+              options: ["A. Everest", "B. K2", "C. Kangchenjunga", "D. Lhotse"],
+            },
+            {
+              q: "Hewan tercepat di darat adalah...",
+              a: "D",
+              options: ["A. Singa", "B. Harimau", "C. Kuda", "D. Citah"],
+            },
+            {
+              q: "Benua terkecil adalah...",
+              a: "C",
+              options: ["A. Asia", "B. Afrika", "C. Australia", "D. Eropa"],
+            },
+            {
+              q: "Penemu telepon adalah...",
+              a: "A",
+              options: [
+                "A. Alexander Graham Bell",
+                "B. Thomas Edison",
+                "C. Guglielmo Marconi",
+                "D. Samuel Morse",
+              ],
+            },
+            {
+              q: "Negara dengan piramida adalah...",
+              a: "B",
+              options: ["A. India", "B. Mesir", "C. Yunani", "D. Roma"],
+            },
+            {
+              q: "Komposer lagu 'Ode to Joy' adalah...",
+              a: "D",
+              options: ["A. Mozart", "B. Bach", "C. Chopin", "D. Beethoven"],
+            },
+            {
+              q: "Kota terbesar di dunia berdasarkan populasi adalah...",
+              a: "C",
+              options: ["A. New York", "B. Shanghai", "C. Tokyo", "D. Mumbai"],
+            },
+            {
+              q: "Bahasa dengan penutur terbanyak adalah...",
+              a: "A",
+              options: ["A. Mandarin", "B. Inggris", "C. Spanyol", "D. Hindi"],
+            },
+            {
+              q: "Pendiri Apple adalah...",
+              a: "B",
+              options: [
+                "A. Bill Gates",
+                "B. Steve Jobs",
+                "C. Tim Cook",
+                "D. Elon Musk",
+              ],
+            },
+            {
+              q: "Hari Bumi diperingati setiap tanggal...",
+              a: "C",
+              options: [
+                "A. 22 Maret",
+                "B. 5 Juni",
+                "C. 22 April",
+                "D. 1 Desember",
+              ],
+            },
+          ],
+        },
+        SMA: {
+          mtk: [
+            {
+              q: "Limit x→0 (sin x)/x = ...",
+              a: "A",
+              options: ["A. 1", "B. 0", "C. ∞", "D. -1"],
+            },
+            {
+              q: "Turunan dari f(x) = 3x² + 2x adalah...",
+              a: "C",
+              options: ["A. 3x + 2", "B. 6x + 2", "C. 6x + 2", "D. 9x² + 2"],
+            },
+            {
+              q: "Integral ∫(2x + 1) dx = ...",
+              a: "B",
+              options: [
+                "A. x² + x",
+                "B. x² + x + C",
+                "C. 2x² + x + C",
+                "D. x² + C",
+              ],
+            },
+            {
+              q: "Determinan matriks [[1,2],[3,4]] adalah...",
+              a: "D",
+              options: ["A. 10", "B. -10", "C. 2", "D. -2"],
+            },
+            {
+              q: "Cos 60° = ...",
+              a: "B",
+              options: ["A. √3/2", "B. 1/2", "C. 0", "D. 1"],
+            },
+            {
+              q: "Log₁₀ 100 = ...",
+              a: "C",
+              options: ["A. 1", "B. 10", "C. 2", "D. 100"],
+            },
+            {
+              q: "Sin²θ + Cos²θ = ...",
+              a: "A",
+              options: ["A. 1", "B. 0", "C. θ", "D. 2"],
+            },
+            {
+              q: "Jumlah deret aritmatika 2 + 5 + 8 + ... + 29 adalah...",
+              a: "D",
+              options: ["A. 155", "B. 160", "C. 165", "D. 155"],
+            },
+            {
+              q: "Persamaan lingkaran dengan pusat (0,0) dan jari-jari 5 adalah...",
+              a: "C",
+              options: [
+                "A. x² + y² = 10",
+                "B. x² + y² = 5",
+                "C. x² + y² = 25",
+                "D. x² + y² = 50",
+              ],
+            },
+            {
+              q: "Nilai eigen matriks identitas adalah...",
+              a: "B",
+              options: ["A. 0", "B. 1", "C. -1", "D. ∞"],
+            },
+            {
+              q: "Turunan ln(x) adalah...",
+              a: "A",
+              options: ["A. 1/x", "B. x", "C. ln(x)", "D. e^x"],
+            },
+            {
+              q: "Integral ∫e^x dx = ...",
+              a: "D",
+              options: ["A. e^x", "B. ln(x)", "C. x", "D. e^x + C"],
+            },
+            {
+              q: "Rumus jumlah deret geometri tak hingga |r|<1 adalah...",
+              a: "C",
+              options: ["A. a/(1+r)", "B. a/(1-r)", "C. a/(1-r)", "D. a(1-r)"],
+            },
+            {
+              q: "Vektor satuan dari <3,4> adalah...",
+              a: "B",
+              options: [
+                "A. <3/5,4/5>",
+                "B. <3/5,4/5>",
+                "C. <5/3,5/4>",
+                "D. <1,1>",
+              ],
+            },
+            {
+              q: "Persamaan eksponen 2^x = 8 adalah x = ...",
+              a: "A",
+              options: ["A. 3", "B. 4", "C. 2", "D. 1"],
+            },
+            {
+              q: "Nilai x jika log x = 2 (basis 10) adalah...",
+              a: "D",
+              options: ["A. 20", "B. 2", "C. 0.2", "D. 100"],
+            },
+            {
+              q: "Turunan sin x adalah...",
+              a: "C",
+              options: ["A. sin x", "B. -sin x", "C. cos x", "D. -cos x"],
+            },
+            {
+              q: "Luas daerah di bawah kurva y = x² dari x=0 ke x=1 adalah...",
+              a: "B",
+              options: ["A. 1/2", "B. 1/3", "C. 1", "D. 2"],
+            },
+            {
+              q: "Matriks transpos dari [[1,2],[3,4]] adalah...",
+              a: "A",
+              options: [
+                "A. [[1,3],[2,4]]",
+                "B. [[4,3],[2,1]]",
+                "C. [[1,2],[3,4]]",
+                "D. [[2,1],[4,3]]",
+              ],
+            },
+            {
+              q: "Nilai π kira-kira adalah...",
+              a: "D",
+              options: ["A. 2.14", "B. 3.14", "C. 3.41", "D. 3.14"],
+            },
+          ],
+          inggris: [
+            {
+              q: "If I ... you, I would apologize.",
+              a: "A",
+              options: ["A. were", "B. am", "C. was", "D. is"],
+            },
+            {
+              q: "The book ... by J.K. Rowling.",
+              a: "B",
+              options: [
+                "A. is written",
+                "B. was written",
+                "C. has written",
+                "D. writes",
+              ],
+            },
+            {
+              q: "She has lived here ... 2010.",
+              a: "C",
+              options: ["A. for", "B. ago", "C. since", "D. from"],
+            },
+            {
+              q: "This is the best movie I ... ever seen.",
+              a: "D",
+              options: ["A. am", "B. was", "C. have", "D. have"],
+            },
+            {
+              q: "By next year, I ... my degree.",
+              a: "A",
+              options: [
+                "A. will have finished",
+                "B. will finish",
+                "C. finish",
+                "D. finished",
+              ],
+            },
+            {
+              q: "He suggested that we ... early.",
+              a: "B",
+              options: ["A. leave", "B. should leave", "C. leaving", "D. left"],
+            },
+            {
+              q: "The teacher asked if we ... the homework.",
+              a: "C",
+              options: ["A. do", "B. did", "C. had done", "D. have done"],
+            },
+            {
+              q: "It's time we ... home.",
+              a: "D",
+              options: ["A. go", "B. went", "C. going", "D. went"],
+            },
+            {
+              q: "I wish I ... richer.",
+              a: "A",
+              options: ["A. were", "B. am", "C. was", "D. have been"],
+            },
+            {
+              q: "The police ... the thief yesterday.",
+              a: "B",
+              options: ["A. catch", "B. caught", "C. catching", "D. catches"],
+            },
+            {
+              q: "Neither the students nor the teacher ... present.",
+              a: "C",
+              options: ["A. is", "B. are", "C. was", "D. were"],
+            },
+            {
+              q: "He ... to the meeting if he had known.",
+              a: "A",
+              options: [
+                "A. would have come",
+                "B. will come",
+                "C. comes",
+                "D. came",
+              ],
+            },
+            {
+              q: "The more you study, ... you get.",
+              a: "D",
+              options: [
+                "A. better",
+                "B. the better",
+                "C. best",
+                "D. the better",
+              ],
+            },
+            {
+              q: "She speaks English ...",
+              a: "B",
+              options: [
+                "A. fluent",
+                "B. fluently",
+                "C. fluency",
+                "D. fluentness",
+              ],
+            },
+            {
+              q: "I look forward ... you soon.",
+              a: "C",
+              options: ["A. to see", "B. seeing", "C. to seeing", "D. see"],
+            },
+            {
+              q: "The house ... roof is red is mine.",
+              a: "A",
+              options: ["A. whose", "B. which", "C. that", "D. who"],
+            },
+            {
+              q: "Had I known, I ... differently.",
+              a: "D",
+              options: [
+                "A. act",
+                "B. acted",
+                "C. would act",
+                "D. would have acted",
+              ],
+            },
+            {
+              q: "Not only ... beautiful, but also smart.",
+              a: "B",
+              options: ["A. is she", "B. she is", "C. she", "D. is"],
+            },
+            {
+              q: "The committee ... divided on the issue.",
+              a: "C",
+              options: ["A. is", "B. are", "C. were", "D. have"],
+            },
+            {
+              q: "By the time we arrive, the movie ...",
+              a: "A",
+              options: [
+                "A. will have started",
+                "B. starts",
+                "C. started",
+                "D. has started",
+              ],
+            },
+          ],
+          indonesia: [
+            {
+              q: "Unsur ekstrinsik novel adalah...",
+              a: "A",
+              options: [
+                "A. Latar belakang pengarang",
+                "B. Tema",
+                "C. Alur",
+                "D. Sudut pandang",
+              ],
+            },
+            {
+              q: "Novel yang termasuk aliran romantisme adalah...",
+              a: "C",
+              options: [
+                "A. Laskar Pelangi",
+                "B. Ayat-Ayat Cinta",
+                "C. Salah Asuhan",
+                "D. Tenggelamnya Kapal van der Wijck",
+              ],
+            },
+            {
+              q: "Struktur teks eksposisi adalah...",
+              a: "B",
+              options: [
+                "A. Orientasi-komplikasi",
+                "B. Tesis-argumen-reiterasi",
+                "C. Abstrak-reorientasi",
+                "D. Deskripsi-klasifikasi",
+              ],
+            },
+            {
+              q: "Majas yang menyamakan dua hal dengan 'seperti' disebut...",
+              a: "D",
+              options: [
+                "A. Metafora",
+                "B. Personifikasi",
+                "C. Hiperbola",
+                "D. Simile",
+              ],
+            },
+            {
+              q: "Puisi baru yang tidak terikat aturan adalah...",
+              a: "A",
+              options: ["A. Puisi bebas", "B. Pantun", "C. Syair", "D. Soneta"],
+            },
+            {
+              q: "Karya sastra yang ditulis dalam bentuk dialog adalah...",
+              a: "C",
+              options: ["A. Novel", "B. Cerpen", "C. Drama", "D. Esai"],
+            },
+            {
+              q: "Tokoh utama dalam novel disebut...",
+              a: "B",
+              options: [
+                "A. Figuran",
+                "B. Protagonis",
+                "C. Antagonis",
+                "D. Tritagonis",
+              ],
+            },
+            {
+              q: "Sudut pandang orang pertama ditandai dengan kata...",
+              a: "D",
+              options: ["A. Dia", "B. Mereka", "C. Anda", "D. Saya"],
+            },
+            {
+              q: "Karya sastra yang mengandung kritik sosial adalah...",
+              a: "A",
+              options: ["A. Roman", "B. Puisi lirik", "C. Pantun", "D. Syair"],
+            },
+            {
+              q: "Aliran realisme dalam sastra Indonesia diwakili oleh...",
+              a: "C",
+              options: [
+                "A. Chairil Anwar",
+                "B. Pramoedya Ananta Toer",
+                "C. Marah Rusli",
+                "D. Hamka",
+              ],
+            },
+            {
+              q: "Amanat dalam cerpen biasanya tersirat di...",
+              a: "B",
+              options: [
+                "A. Orientasi",
+                "B. Resolusi",
+                "C. Komplikasi",
+                "D. Klimaks",
+              ],
+            },
+            {
+              q: "Balada adalah puisi yang...",
+              a: "A",
+              options: ["A. Bercerita", "B. Lirik", "C. Epik", "D. Didaktik"],
+            },
+            {
+              q: "Teks yang bertujuan mempengaruhi pembaca disebut...",
+              a: "D",
+              options: [
+                "A. Deskripsi",
+                "B. Narasi",
+                "C. Eksposisi",
+                "D. Persuasi",
+              ],
+            },
+            {
+              q: "Majas yang memberikan sifat manusia pada benda adalah...",
+              a: "C",
+              options: [
+                "A. Metafora",
+                "B. Simile",
+                "C. Personifikasi",
+                "D. Hiperbola",
+              ],
+            },
+            {
+              q: "Karya sastra angkatan Pujangga Baru adalah...",
+              a: "A",
+              options: [
+                "A. Salah Asuhan",
+                "B. Sitti Nurbaya",
+                "C. Tenggelamnya Kapal van der Wijck",
+                "D. Atheis",
+              ],
+            },
+            {
+              q: "Unsur pembangun puisi adalah...",
+              a: "B",
+              options: ["A. Paragraf", "B. Imajeri", "C. Kalimat", "D. Dialog"],
+            },
+            {
+              q: "Roman sejarah adalah novel yang...",
+              a: "D",
+              options: [
+                "A. Fiksi murni",
+                "B. Berdasarkan imajinasi",
+                "C. Berisi kritik",
+                "D. Mengangkat peristiwa sejarah",
+              ],
+            },
+            {
+              q: "Majas yang bertentangan dengan kenyataan disebut...",
+              a: "A",
+              options: [
+                "A. Ironi",
+                "B. Sarkasme",
+                "C. Sinisme",
+                "D. Eufemisme",
+              ],
+            },
+            {
+              q: "Karya sastra yang berisi pengajaran disebut...",
+              a: "C",
+              options: ["A. Epik", "B. Lirik", "C. Didaktik", "D. Romansa"],
+            },
+            {
+              q: "Struktur soneta adalah...",
+              a: "B",
+              options: [
+                "A. 12 baris",
+                "B. 14 baris",
+                "C. 16 baris",
+                "D. 8 baris",
+              ],
+            },
+          ],
+          ipa: [
+            {
+              q: "Hukum Newton III menyatakan...",
+              a: "A",
+              options: [
+                "A. Aksi = reaksi",
+                "B. F = m.a",
+                "C. Inersia",
+                "D. Gravitasi",
+              ],
+            },
+            {
+              q: "Proses pembentukan ATP di mitokondria disebut...",
+              a: "C",
+              options: [
+                "A. Glikolisis",
+                "B. Siklus Krebs",
+                "C. Fosforilasi oksidatif",
+                "D. Fermentasi",
+              ],
+            },
+            {
+              q: "Ikatan kimia paling kuat adalah...",
+              a: "D",
+              options: [
+                "A. Hidrogen",
+                "B. Ionik",
+                "C. Van der Waals",
+                "D. Kovalen",
+              ],
+            },
+            {
+              q: "Gelombang elektromagnetik yang memiliki frekuensi tertinggi adalah...",
+              a: "B",
+              options: [
+                "A. Radio",
+                "B. Sinar gamma",
+                "C. Inframerah",
+                "D. Ultraviolet",
+              ],
+            },
+            {
+              q: "Partikel subatom yang bermuatan negatif adalah...",
+              a: "A",
+              options: [
+                "A. Elektron",
+                "B. Proton",
+                "C. Neutron",
+                "D. Positron",
+              ],
+            },
+            {
+              q: "Reaksi redoks ditandai dengan...",
+              a: "C",
+              options: [
+                "A. Perubahan warna",
+                "B. Perubahan suhu",
+                "C. Perubahan biloks",
+                "D. Perubahan massa",
+              ],
+            },
+            {
+              q: "Hukum kekekalan energi menyatakan bahwa energi...",
+              a: "D",
+              options: [
+                "A. Dapat diciptakan",
+                "B. Dapat dimusnahkan",
+                "C. Berubah bentuk",
+                "D. Tidak dapat diciptakan atau dimusnahkan",
+              ],
+            },
+            {
+              q: "Asam kuat yang terdapat dalam lambung adalah...",
+              a: "B",
+              options: [
+                "A. Asam sulfat",
+                "B. Asam klorida",
+                "C. Asam nitrat",
+                "D. Asam fosfat",
+              ],
+            },
+            {
+              q: "Massa atom relatif karbon-12 adalah...",
+              a: "A",
+              options: ["A. 12", "B. 6", "C. 14", "D. 1"],
+            },
+            {
+              q: "Teori relativitas dikemukakan oleh...",
+              a: "C",
+              options: ["A. Newton", "B. Galileo", "C. Einstein", "D. Bohr"],
+            },
+            {
+              q: "pH larutan basa adalah...",
+              a: "D",
+              options: ["A. <7", "B. =7", "C. >0", "D. >7"],
+            },
+            {
+              q: "Hukum periode tabel periodik adalah...",
+              a: "B",
+              options: [
+                "A. Moseley",
+                "B. Mendeleev",
+                "C. Newlands",
+                "D. Dobereiner",
+              ],
+            },
+            {
+              q: "Reaksi eksoterm adalah reaksi yang...",
+              a: "A",
+              options: [
+                "A. Melepas panas",
+                "B. Menyerap panas",
+                "C. Tidak berubah suhu",
+                "D. Menghasilkan gas",
+              ],
+            },
+            {
+              q: "Kecepatan cahaya di vakum adalah...",
+              a: "C",
+              options: [
+                "A. 3×10^6 m/s",
+                "B. 3×10^8 m/s",
+                "C. 3×10^8 m/s",
+                "D. 3×10^10 m/s",
+              ],
+            },
+            {
+              q: "Isotop adalah atom yang...",
+              a: "D",
+              options: [
+                "A. Berbeda proton",
+                "B. Berbeda elektron",
+                "C. Berbeda muatan",
+                "D. Berbeda neutron",
+              ],
+            },
+            {
+              q: "Larutan penyangga terdiri dari...",
+              a: "A",
+              options: [
+                "A. Asam lemah dan garamnya",
+                "B. Asam kuat dan basa kuat",
+                "C. Basa lemah saja",
+                "D. Garam saja",
+              ],
+            },
+            {
+              q: "Hukum Ohm menyatakan...",
+              a: "B",
+              options: ["A. I = V/R", "B. V = I.R", "C. R = V/I", "D. P = V.I"],
+            },
+            {
+              q: "Reaksi fusi terjadi di...",
+              a: "C",
+              options: [
+                "A. Reaktor nuklir",
+                "B. Bom atom",
+                "C. Matahari",
+                "D. Pembangkit listrik tenaga air",
+              ],
+            },
+            {
+              q: "Bilangan kuantum utama menentukan...",
+              a: "A",
+              options: [
+                "A. Tingkat energi",
+                "B. Bentuk orbital",
+                "C. Orientasi",
+                "D. Spin",
+              ],
+            },
+            {
+              q: "Entalpi standar pembentukan adalah...",
+              a: "D",
+              options: [
+                "A. ΔH = 0",
+                "B. ΔH > 0",
+                "C. ΔH < 0",
+                "D. ΔH = 0 untuk unsur bebas",
+              ],
+            },
+          ],
+          ips: [
+            {
+              q: "Teori geopolitik Sea Power dikemukakan oleh...",
+              a: "C",
+              options: ["A. Ratzel", "B. Mackinder", "C. Mahan", "D. Spykman"],
+            },
+            {
+              q: "Globalisasi ekonomi ditandai dengan...",
+              a: "A",
+              options: [
+                "A. Perdagangan bebas",
+                "B. Proteksionisme",
+                "C. Autarki",
+                "D. Merkantilisme",
+              ],
+            },
+            {
+              q: "Lembaga yang mengeluarkan UUD 1945 adalah...",
+              a: "B",
+              options: ["A. DPR", "B. PPKI", "C. BPUPKI", "D. MPR"],
+            },
+            {
+              q: "Periode colonial di Indonesia berlangsung selama...",
+              a: "D",
+              options: [
+                "A. 250 tahun",
+                "B. 300 tahun",
+                "C. 350 tahun",
+                "D. 350 tahun",
+              ],
+            },
+            {
+              q: "Organisasi regional Asia Tenggara adalah...",
+              a: "A",
+              options: ["A. ASEAN", "B. APEC", "C. SAARC", "D. OPEC"],
+            },
+            {
+              q: "Sistem ekonomi liberal dikembangkan oleh...",
+              a: "C",
+              options: [
+                "A. Karl Marx",
+                "B. Keynes",
+                "C. Adam Smith",
+                "D. Friedman",
+              ],
+            },
+            {
+              q: "Reformasi 1998 dipicu oleh...",
+              a: "B",
+              options: [
+                "A. Krisis politik",
+                "B. Krisis moneter",
+                "C. Krisis moral",
+                "D. Krisis kepercayaan",
+              ],
+            },
+            {
+              q: "Indonesia menganut demokrasi...",
+              a: "D",
+              options: [
+                "A. Parlementer",
+                "B. Liberal",
+                "C. Sosialis",
+                "D. Pancasila",
+              ],
+            },
+            {
+              q: "Perjanjian Linggarjati diadakan antara Indonesia dan...",
+              a: "A",
+              options: ["A. Belanda", "B. Inggris", "C. Jepang", "D. Portugal"],
+            },
+            {
+              q: "Otonomi daerah di Indonesia diatur dalam UU nomor...",
+              a: "C",
+              options: ["A. 22/1999", "B. 32/2004", "C. 23/2014", "D. 5/1974"],
+            },
+            {
+              q: "Teori demografi transisi mengemukakan tahapan...",
+              a: "B",
+              options: ["A. 3 tahap", "B. 4 tahap", "C. 5 tahap", "D. 2 tahap"],
+            },
+            {
+              q: "Integrasi nasional Indonesia diwujudkan melalui...",
+              a: "D",
+              options: [
+                "A. Federalisme",
+                "B. Sentralisasi",
+                "C. Desentralisasi",
+                "D. Wawasan Nusantara",
+              ],
+            },
+            {
+              q: "Pergerakan nasional Indonesia diawali oleh organisasi...",
+              a: "A",
+              options: [
+                "A. Budi Utomo",
+                "B. Sarekat Islam",
+                "C. Indische Partij",
+                "D. PNI",
+              ],
+            },
+            {
+              q: "Konsep Rimland dikemukakan oleh...",
+              a: "C",
+              options: [
+                "A. Mahan",
+                "B. Mackinder",
+                "C. Spykman",
+                "D. Haushofer",
+              ],
+            },
+            {
+              q: "Indonesia termasuk negara dengan sistem pemerintahan...",
+              a: "B",
+              options: [
+                "A. Monarki",
+                "B. Republik",
+                "C. Federal",
+                "D. Konfederasi",
+              ],
+            },
+            {
+              q: "Perubahan sosial yang direncanakan disebut...",
+              a: "A",
+              options: [
+                "A. Reformasi",
+                "B. Revolusi",
+                "C. Evolusi",
+                "D. Inovasi",
+              ],
+            },
+            {
+              q: "Lembaga yang berwenang mengubah UUD adalah...",
+              a: "D",
+              options: ["A. DPR", "B. DPD", "C. Presiden", "D. MPR"],
+            },
+            {
+              q: "Indonesia memiliki posisi silang antara dua samudra yaitu...",
+              a: "C",
+              options: [
+                "A. Atlantik-Arktik",
+                "B. Hindia-Atlantik",
+                "C. Hindia-Pasifik",
+                "D. Pasifik-Arktik",
+              ],
+            },
+            {
+              q: "Teori pertumbuhan ekonomi neoclassical dikembangkan oleh...",
+              a: "A",
+              options: ["A. Solow", "B. Harrod-Domar", "C. Rostow", "D. Lewis"],
+            },
+            {
+              q: "Gejala sosial yang menyimpang disebut...",
+              a: "B",
+              options: [
+                "A. Mobilitas sosial",
+                "B. Deviasi",
+                "C. Asimilasi",
+                "D. Akulturasi",
+              ],
+            },
+          ],
+          umum: [
+            {
+              q: "Pendiri Tesla dan SpaceX adalah...",
+              a: "A",
+              options: [
+                "A. Elon Musk",
+                "B. Jeff Bezos",
+                "C. Bill Gates",
+                "D. Mark Zuckerberg",
+              ],
+            },
+            {
+              q: "Pemenang Ballon d'Or terbanyak adalah...",
+              a: "C",
+              options: [
+                "A. Cristiano Ronaldo",
+                "B. Maradona",
+                "C. Lionel Messi",
+                "D. Pele",
+              ],
+            },
+            {
+              q: "Negara dengan luas wilayah terbesar adalah...",
+              a: "D",
+              options: ["A. China", "B. Amerika", "C. Kanada", "D. Rusia"],
+            },
+            {
+              q: "Kota dengan penduduk terpadat di dunia adalah...",
+              a: "B",
+              options: ["A. New York", "B. Tokyo", "C. Delhi", "D. Shanghai"],
+            },
+            {
+              q: "Bahasa resmi PBB ada ... bahasa",
+              a: "A",
+              options: ["A. 6", "B. 5", "C. 7", "D. 8"],
+            },
+            {
+              q: "Pendiri Microsoft adalah...",
+              a: "C",
+              options: [
+                "A. Steve Jobs",
+                "B. Larry Page",
+                "C. Bill Gates",
+                "D. Tim Berners-Lee",
+              ],
+            },
+            {
+              q: "Gunung tertinggi di tata surya adalah...",
+              a: "D",
+              options: [
+                "A. Everest",
+                "B. Mauna Kea",
+                "C. Kilimanjaro",
+                "D. Olympus Mons",
+              ],
+            },
+            {
+              q: "Penemu World Wide Web adalah...",
+              a: "A",
+              options: [
+                "A. Tim Berners-Lee",
+                "B. Vint Cerf",
+                "C. Alan Turing",
+                "D. Claude Shannon",
+              ],
+            },
+            {
+              q: "Juara Piala Dunia sepak bola terbanyak adalah...",
+              a: "B",
+              options: ["A. Jerman", "B. Brasil", "C. Italia", "D. Argentina"],
+            },
+            {
+              q: "Pendiri Amazon adalah...",
+              a: "C",
+              options: [
+                "A. Elon Musk",
+                "B. Jack Ma",
+                "C. Jeff Bezos",
+                "D. Larry Ellison",
+              ],
+            },
+            {
+              q: "Samudra terkecil di dunia adalah...",
+              a: "A",
+              options: ["A. Arktik", "B. Hindia", "C. Atlantik", "D. Pasifik"],
+            },
+            {
+              q: "Film dengan pendapatan tertinggi sepanjang masa adalah...",
+              a: "D",
+              options: ["A. Titanic", "B. Avatar", "C. Endgame", "D. Avatar"],
+            },
+            {
+              q: "Penemu vaksin polio adalah...",
+              a: "B",
+              options: [
+                "A. Louis Pasteur",
+                "B. Jonas Salk",
+                "C. Edward Jenner",
+                "D. Alexander Fleming",
+              ],
+            },
+            {
+              q: "Negara dengan GDP tertinggi adalah...",
+              a: "C",
+              options: [
+                "A. China",
+                "B. Jepang",
+                "C. Amerika Serikat",
+                "D. Jerman",
+              ],
+            },
+            {
+              q: "Pendiri Twitter (sekarang X) adalah...",
+              a: "A",
+              options: [
+                "A. Jack Dorsey",
+                "B. Evan Spiegel",
+                "C. Mark Zuckerberg",
+                "D. Kevin Systrom",
+              ],
+            },
+            {
+              q: "Lukisan Mona Lisa diciptakan oleh...",
+              a: "D",
+              options: [
+                "A. Michelangelo",
+                "B. Rembrandt",
+                "C. Van Gogh",
+                "D. Leonardo da Vinci",
+              ],
+            },
+            {
+              q: "Komposer Symphony No. 5 adalah...",
+              a: "C",
+              options: [
+                "A. Mozart",
+                "B. Bach",
+                "C. Beethoven",
+                "D. Tchaikovsky",
+              ],
+            },
+            {
+              q: "Penulis novel '1984' adalah...",
+              a: "B",
+              options: [
+                "A. Aldous Huxley",
+                "B. George Orwell",
+                "C. Ray Bradbury",
+                "D. J.R.R. Tolkien",
+              ],
+            },
+            {
+              q: "Ibukota negara dengan piramida terbesar adalah...",
+              a: "A",
+              options: ["A. Kairo", "B. Mexico City", "C. Roma", "D. Athena"],
+            },
+            {
+              q: "Pencipta teori evolusi adalah...",
+              a: "D",
+              options: [
+                "A. Gregor Mendel",
+                "B. Lamarck",
+                "C. Watson & Crick",
+                "D. Charles Darwin",
+              ],
+            },
+          ],
+        },
+      };
+
+      let level = "";
+      let category = "";
+      let questions = [];
+      let currentQuestionIndex = 0;
+      let score = 0;
+
+      function backToHome() {
+        document
+          .getElementById("category-selection")
+          .classList.remove("active");
+        document.getElementById("quiz-section").classList.remove("active");
+        document.getElementById("result-section").classList.remove("active");
+        document.getElementById("level-selection").classList.add("active");
+      }
+
+      function backToCategory() {
+        document.getElementById("result-section").classList.remove("active");
+        document.getElementById("category-selection").classList.add("active");
+      }
+
+      function selectLevel(lvl) {
+        level = lvl;
+        document.getElementById("level-selection").classList.remove("active");
+        document.getElementById("category-selection").classList.add("active");
+      }
+
+      function shuffleArray(array) {
+        const arr = [...array];
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      function startQuiz(cat) {
+        category = cat;
+        const pool = bankSoal[level][category];
+        questions = shuffleArray(pool); // acak urutan 20 soal
+
+        currentQuestionIndex = 0;
+        score = 0;
+        document
+          .getElementById("category-selection")
+          .classList.remove("active");
+        document.getElementById("quiz-section").classList.add("active");
+        showQuestion();
+      }
+
+      function showQuestion() {
+        const q = questions[currentQuestionIndex];
+        document.getElementById("question").textContent = q.q;
+        document.getElementById("current-question").textContent =
+          currentQuestionIndex + 1;
+        document.getElementById("progress").style.width =
+          ((currentQuestionIndex + 1) / 20) * 100 + "%";
+
+        const optionsDiv = document.getElementById("options");
+        optionsDiv.innerHTML = "";
+        shuffleArray(q.options).forEach((opt) => {
+          const div = document.createElement("div");
+          div.className = "option";
+          div.textContent = opt;
+          div.onclick = () => selectOption(div, opt.charAt(0) === q.a);
+          optionsDiv.appendChild(div);
+        });
+        document.getElementById("next-btn").style.display = "none";
+      }
+
+      function selectOption(el, isCorrect) {
+        const options = document.querySelectorAll(".option");
+        options.forEach((o) => (o.onclick = null));
+
+        if (isCorrect) {
+          el.classList.add("correct");
+          score++;
+        } else {
+          el.classList.add("wrong");
+          options.forEach((o) => {
+            if (o.textContent.charAt(0) === questions[currentQuestionIndex].a) {
+              o.classList.add("correct");
+            }
+          });
+        }
+        document.getElementById("next-btn").style.display = "block";
+      }
+
+      function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < 20) {
+          showQuestion();
+        } else {
+          showResult();
+        }
+      }
+
+      function showResult() {
+        document.getElementById("quiz-section").classList.remove("active");
+        document.getElementById("result-section").classList.add("active");
+
+        const percentage = (score / 20) * 100;
+        document.getElementById(
+          "score-display"
+        ).textContent = `${score}/20 (${percentage.toFixed(0)}%)`;
+
+        let predikat = "";
+        if (percentage > 90) predikat = "JENIUS 🧠✨";
+        else if (percentage > 80) predikat = "PINTAR 🔥";
+        else if (percentage > 70) predikat = "HEBAT 💪";
+        else if (percentage > 60) predikat = "TETAP SEMANGAT 🌟";
+        else if (percentage > 50) predikat = "COBA LAGI 🔄";
+        else predikat = "💀💀💀";
+
+        document.getElementById("predikat").textContent = predikat;
+      }
+
+      function restartQuiz() {
+        startQuiz(category);
+      }
+    </script>
+  </body>
+</html>
