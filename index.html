@@ -3095,34 +3095,43 @@
 
         const optionsDiv = document.getElementById("options");
         optionsDiv.innerHTML = "";
-        shuffledOptions.forEach((opt, index) => {
-          const div = document.createElement('div');
-          div.className = 'option';
-          div.textContent = `${letters[index]}. ${opt.substring(2)}`;
-          const originalLetter = q.a;
-          const originalAnswerText = q.options.find(o => o.startsWith(originalLetter + '.')).substring(2);
-          const isCorrect = opt.substring(2) === originalAnswerText;
+        
+        const shuffled = shuffleArray(q.options.slice());
+        const letters = ['A', 'B', 'C', 'D'];
 
-          div.onclick = () => selectOption(div, isCorrect);
-          optionsDiv,appendChild(div);
+        shuffled.forEach((opt, index) => {
+            const div = document.createElement('div');
+            div.className = 'option';
+
+    
+    let cleanOpt = opt.replace(/^[A-D]\.\s*/, '').trim(); 
+
+    div.textContent = letters[index] + '. ' + cleanOpt;
+
+    
+    const correctFull = q.options.find(o => o.startsWith(q.a + '.'));
+    const correctText = correctFull ? correctFull.replace(/^[A-D]\.\s*/, '').trim() : '';
+    const thisText = cleanOpt;
+
+    const isCorrect = thisText === correctText;
+
+    div.onclick = () => selectOption(div, isCorrect);
+    optionsDiv.appendChild(div);
+
         });
         document.getElementById("next-btn").style.display = "none";
       }
 
       function selectOption(el, isCorrect) {
         const options = document.querySelectorAll(".option");
-        options.forEach((o) => (o.onclick = null));
-
-        if (isCorrect) {
-          el.classList.add("correct");
-          score++;
-        } else {
-          el.classList.add("wrong");
-          options.forEach((o) => {
-            if (o.textContent.charAt(0) === questions[currentQuestionIndex].a) {
-              o.classList.add("correct");
-            }
-          });
+        options.forEach(o => {
+          const oText = o.textContent.replace(/^[A-D]\.\s*/, '').trim();
+          const correctFull = questions[currentQuestionIndex].options.find(op => op.startsWith(questions[currentQuestionIndex].a + '.'));
+          const correctText = correctFull ? correctFull.replace(/^[A-D]\.\s*/, '').trim() : '';
+          if (oText === correctText) {
+              o.classList.add('correct');
+    }
+});
         }
         document.getElementById("next-btn").style.display = "block";
       }
@@ -3146,7 +3155,7 @@
         ).textContent = `${score}/20 (${percentage.toFixed(0)}%)`;
 
         let predikat = "";
-        if (percentage > 90) predikat = "JENIUS 🧠✨";
+        if (percentage > 90) predikat = "MANTAP 🧠✨";
         else if (percentage > 80) predikat = "PINTAR 🔥";
         else if (percentage > 70) predikat = "HEBAT 💪";
         else if (percentage > 60) predikat = "TETAP SEMANGAT 🌟";
@@ -3162,6 +3171,7 @@
     </script>
   </body>
 </html>
+
 
 
 
