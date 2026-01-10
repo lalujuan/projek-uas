@@ -53,9 +53,6 @@
         backdrop-filter: blur(10px);
         transition: all 0.5s;
         position: relative;
-        max-height: 90vh;
-        overflow-y: auto;
-        
       }
 
       body.light-mode .container {
@@ -191,8 +188,6 @@
         display: grid;
         gap: 15px;
         margin: 30px 0;
-        max-height: 50vh;
-        overflow-y: auto;
       }
 
       .option {
@@ -272,15 +267,14 @@
     <div class="container">
       <div class="theme-toggle" onclick="toggleTheme()"></div>
 
-      <h1>QUIZ PENGETAJUAN UMUM</h1>
+      <h1>QUIZ PENGETAJUAN</h1>
 
-      
       <div id="level-selection" class="level-selection active">
         <h2>Pilih Tingkat Kesulitan</h2>
         <div class="level-grid">
           <div class="card" onclick="selectLevel('SD')">
             <img
-              src="https://www.bing.com/th/id/OIP.4XJqbwkQA3DTyqK6xHuVPwHaF7?w=228&h=211&c=8&rs=1&qlt=90&o=6&pid=3.1&rm=2"
+              src="https://th.bing.com/th/id/OIP.EfDUpWX31EBhwk9L_NlO_wHaHa?w=221&h=220&c=7&r=0&o=7&pid=1.7&rm=3"
               alt="SD"
             />
             <h3>SD</h3>
@@ -302,7 +296,7 @@
         </div>
       </div>
 
-      
+      <!-- Pilih Kategori -->
       <div id="category-selection" class="category-selection">
         <div class="home-btn" onclick="backToHome()">🏠</div>
         <h2>Pilih Mata Pelajaran</h2>
@@ -352,7 +346,6 @@
         </div>
       </div>
 
-      
       <div id="quiz-section" class="quiz-section">
         <div class="home-btn" onclick="backToHome()">🏠</div>
         <div class="progress-bar">
@@ -366,7 +359,6 @@
         </button>
       </div>
 
-      
       <div id="result-section" class="result-section">
         <div class="home-btn" onclick="backToHome()">🏠</div>
         <h2>Quiz Selesai!</h2>
@@ -3078,7 +3070,7 @@
       function startQuiz(cat) {
         category = cat;
         const pool = bankSoal[level][category];
-        questions = shuffleArray(pool); 
+        questions = shuffleArray(pool); // acak urutan 20 soal
 
         currentQuestionIndex = 0;
         score = 0;
@@ -3099,57 +3091,30 @@
 
         const optionsDiv = document.getElementById("options");
         optionsDiv.innerHTML = "";
-        
-        
-        const shuffled = shuffleArray(q.options.slice());
-        const letters = ['A', 'B', 'C', 'D'];
-
-        shuffled.forEach((opt, index) => {
-            const div = document.createElement('div');
-            div.className = 'option';
-
-            let text = opt;
-            if (text.match(/^[A-D]\./)) {
-            text = text.split('.').slice(1).join('.').trim(); // ambil setelah titik pertama
-            }
-
-            div.textContent = letters[index] + '. ' + text;
-
-    // Cek benar: bandingkan teks bersih dengan jawaban benar
-            let correctText = '';
-            q.options.forEach(o => {
-                if (o.startsWith(q.a + '.')) {
-                    correctText = o.split('.').slice(1).join('.').trim();
-                }
-            });
-            const isCorrect = text === correctText;
-
-            div.onclick = () => selectOption(div, isCorrect);
-            optionsDiv.appendChild(div);
+        shuffleArray(q.options).forEach((opt) => {
+          const div = document.createElement("div");
+          div.className = "option";
+          div.textContent = opt;
+          div.onclick = () => selectOption(div, opt.charAt(0) === q.a);
+          optionsDiv.appendChild(div);
         });
-
-    
-    
         document.getElementById("next-btn").style.display = "none";
       }
 
       function selectOption(el, isCorrect) {
         const options = document.querySelectorAll(".option");
-        options.forEach(o => {
-          let correctText = '';
-          questions[currentQuestionIndex].options.forEach(op => {
-              if (op.startsWith(questions[currentQuestionIndex].a + '.')) {
-                  correctText = op.split('.').slice(1).join('.').trim();
-        }
+        options.forEach((o) => (o.onclick = null));
+
+        if (isCorrect) {
+          el.classList.add("correct");
+          score++;
+        } else {
+          el.classList.add("wrong");
+          options.forEach((o) => {
+            if (o.textContent.charAt(0) === questions[currentQuestionIndex].a) {
+              o.classList.add("correct");
+            }
           });
-
-          if (oText === correctText) {
-              o.classList.add('correct');
-          }
-      });
-    
-
-    
         }
         document.getElementById("next-btn").style.display = "block";
       }
@@ -3189,10 +3154,3 @@
     </script>
   </body>
 </html>
-
-
-
-
-
-
-
