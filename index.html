@@ -270,13 +270,13 @@
 
       <h1>QUIZ PENGETAJUAN UMUM</h1>
 
-      <!-- Pilih Tingkat -->
+      
       <div id="level-selection" class="level-selection active">
         <h2>Pilih Tingkat Kesulitan</h2>
         <div class="level-grid">
           <div class="card" onclick="selectLevel('SD')">
             <img
-              src="https://png.pngtree.com/png-vector/20251001/ourlarge/pngtree-illustration-of-indonesian-elementary-school-students-in-uniform-standing-vector-png-image_17654447.webp"
+              src="https://www.bing.com/th/id/OIP.4XJqbwkQA3DTyqK6xHuVPwHaF7?w=228&h=211&c=8&rs=1&qlt=90&o=6&pid=3.1&rm=2"
               alt="SD"
             />
             <h3>SD</h3>
@@ -298,7 +298,7 @@
         </div>
       </div>
 
-      <!-- Pilih Kategori -->
+      
       <div id="category-selection" class="category-selection">
         <div class="home-btn" onclick="backToHome()">🏠</div>
         <h2>Pilih Mata Pelajaran</h2>
@@ -348,10 +348,7 @@
         </div>
       </div>
 
-      <!-- Quiz dan Hasil tetap sama seperti kode sebelumnya -->
-      <!-- (saya tidak ulang di sini karena panjang, tapi semua script dan bank soal 20 per kategori tetap persis) -->
-
-      <!-- Quiz -->
+      
       <div id="quiz-section" class="quiz-section">
         <div class="home-btn" onclick="backToHome()">🏠</div>
         <div class="progress-bar">
@@ -365,7 +362,7 @@
         </button>
       </div>
 
-      <!-- Hasil -->
+      
       <div id="result-section" class="result-section">
         <div class="home-btn" onclick="backToHome()">🏠</div>
         <h2>Quiz Selesai!</h2>
@@ -3077,7 +3074,7 @@
       function startQuiz(cat) {
         category = cat;
         const pool = bankSoal[level][category];
-        questions = shuffleArray(pool); // acak urutan 20 soal
+        questions = shuffleArray(pool); 
 
         currentQuestionIndex = 0;
         score = 0;
@@ -3098,12 +3095,16 @@
 
         const optionsDiv = document.getElementById("options");
         optionsDiv.innerHTML = "";
-        shuffleArray(q.options).forEach((opt) => {
-          const div = document.createElement("div");
-          div.className = "option";
-          div.textContent = opt;
-          div.onclick = () => selectOption(div, opt.charAt(0) === q.a);
-          optionsDiv.appendChild(div);
+        shuffledOptions.forEach((opt, index) => {
+          const div = document.createElement('div');
+          div.className = 'option';
+          div.textContent = `${letters[index]}. ${opt.substring(2)}`;
+          const originalLetter = q.a;
+          const originalAnswerText = q.options.find(o => o.startsWith(originalLetter + '.')).substring(2);
+          const isCorrect = opt.substring(2) === originalAnswerText;
+
+          div.onclick = () => selectOption(div, isCorrect);
+          optionsDiv,appendChild(div);
         });
         document.getElementById("next-btn").style.display = "none";
       }
@@ -3161,3 +3162,4 @@
     </script>
   </body>
 </html>
+
