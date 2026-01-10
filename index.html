@@ -3097,41 +3097,53 @@
         optionsDiv.innerHTML = "";
         
         
-const shuffled = shuffleArray(q.options.slice());
-const letters = ['A', 'B', 'C', 'D'];
+        const shuffled = shuffleArray(q.options.slice());
+        const letters = ['A', 'B', 'C', 'D'];
 
-shuffled.forEach((opt, index) => {
-    const div = document.createElement('div');
-    div.className = 'option';
+        shuffled.forEach((opt, index) => {
+            const div = document.createElement('div');
+            div.className = 'option';
+
+            let text = opt;
+            if (text.match(/^[A-D]\./)) {
+            text = text.split('.').slice(1).join('.').trim(); // ambil setelah titik pertama
+            }
+
+            div.textContent = letters[index] + '. ' + text;
+
+    // Cek benar: bandingkan teks bersih dengan jawaban benar
+            let correctText = '';
+            q.options.forEach(o => {
+                if (o.startsWith(q.a + '.')) {
+                    correctText = o.split('.').slice(1).join('.').trim();
+                }
+            });
+            const isCorrect = text === correctText;
+
+            div.onclick = () => selectOption(div, isCorrect);
+            optionsDiv.appendChild(div);
+        });
 
     
-    let cleanOpt = opt.replace(/^[A-D]\.\s*/, '').trim(); 
-
-    div.textContent = letters[index] + '. ' + cleanOpt;
-
     
-    const correctFull = q.options.find(o => o.startsWith(q.a + '.'));
-    const correctText = correctFull ? correctFull.replace(/^[A-D]\.\s*/, '').trim() : '';
-    const thisText = cleanOpt;
-
-    const isCorrect = thisText === correctText;
-
-    div.onclick = () => selectOption(div, isCorrect);
-    optionsDiv.appendChild(div);
-});
         document.getElementById("next-btn").style.display = "none";
       }
 
       function selectOption(el, isCorrect) {
         const options = document.querySelectorAll(".option");
         options.forEach(o => {
-    const oText = o.textContent.replace(/^[A-D]\.\s*/, '').trim();
-    const correctFull = questions[currentQuestionIndex].options.find(op => op.startsWith(questions[currentQuestionIndex].a + '.'));
-    const correctText = correctFull ? correctFull.replace(/^[A-D]\.\s*/, '').trim() : '';
-    if (oText === correctText) {
-        o.classList.add('correct');
-    }
-});
+          let correctText = '';
+          questions[currentQuestionIndex].options.forEach(op => {
+              if (op.startsWith(questions[currentQuestionIndex].a + '.')) {
+                  correctText = op.split('.').slice(1).join('.').trim();
+        }
+          });
+
+          if (oText === correctText) {
+              o.classList.add('correct');
+          }
+      });
+    
 
     
         }
@@ -3173,6 +3185,7 @@ shuffled.forEach((opt, index) => {
     </script>
   </body>
 </html>
+
 
 
 
