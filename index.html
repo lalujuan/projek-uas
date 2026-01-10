@@ -3096,12 +3096,13 @@
         const optionsDiv = document.getElementById("options");
         optionsDiv.innerHTML = "";
         
-        const shuffled = shuffleArray(q.options.slice());
-        const letters = ['A', 'B', 'C', 'D'];
+        
+const shuffled = shuffleArray(q.options.slice());
+const letters = ['A', 'B', 'C', 'D'];
 
-        shuffled.forEach((opt, index) => {
-            const div = document.createElement('div');
-            div.className = 'option';
+shuffled.forEach((opt, index) => {
+    const div = document.createElement('div');
+    div.className = 'option';
 
     
     let cleanOpt = opt.replace(/^[A-D]\.\s*/, '').trim(); 
@@ -3117,21 +3118,22 @@
 
     div.onclick = () => selectOption(div, isCorrect);
     optionsDiv.appendChild(div);
-
-        });
+});
         document.getElementById("next-btn").style.display = "none";
       }
 
       function selectOption(el, isCorrect) {
         const options = document.querySelectorAll(".option");
         options.forEach(o => {
-          const oText = o.textContent.replace(/^[A-D]\.\s*/, '').trim();
-          const correctFull = questions[currentQuestionIndex].options.find(op => op.startsWith(questions[currentQuestionIndex].a + '.'));
-          const correctText = correctFull ? correctFull.replace(/^[A-D]\.\s*/, '').trim() : '';
-          if (oText === correctText) {
-              o.classList.add('correct');
+    const oText = o.textContent.replace(/^[A-D]\.\s*/, '').trim();
+    const correctFull = questions[currentQuestionIndex].options.find(op => op.startsWith(questions[currentQuestionIndex].a + '.'));
+    const correctText = correctFull ? correctFull.replace(/^[A-D]\.\s*/, '').trim() : '';
+    if (oText === correctText) {
+        o.classList.add('correct');
     }
 });
+
+    
         }
         document.getElementById("next-btn").style.display = "block";
       }
@@ -3171,6 +3173,7 @@
     </script>
   </body>
 </html>
+
 
 
 
