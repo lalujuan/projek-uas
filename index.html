@@ -3138,11 +3138,11 @@
         ).textContent = `${score}/20 (${percentage.toFixed(0)}%)`;
 
         let predikat = "";
-        if (percentage > 90) predikat = "MANTAP 🧠✨";
-        else if (percentage > 80) predikat = "PINTAR 🔥";
-        else if (percentage > 70) predikat = "HEBAT 💪";
-        else if (percentage > 60) predikat = "TETAP SEMANGAT 🌟";
-        else if (percentage > 50) predikat = "COBA LAGI 🔄";
+        if (percentage >= 90) predikat = "MANTAP 🧠✨";
+        else if (percentage >= 80) predikat = "PINTAR 🔥";
+        else if (percentage >= 70) predikat = "HEBAT 💪";
+        else if (percentage >= 60) predikat = "TETAP SEMANGAT 🌟";
+        else if (percentage >= 50) predikat = "COBA LAGI 🔄";
         else predikat = "💀💀💀";
 
         document.getElementById("predikat").textContent = predikat;
@@ -3154,4 +3154,5 @@
     </script>
   </body>
 </html>
+
 
