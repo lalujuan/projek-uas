@@ -33,7 +33,6 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        overflow: hidden;
         transition: background 0.8s ease;
       }
 
@@ -54,6 +53,8 @@
         backdrop-filter: blur(10px);
         transition: all 0.5s;
         position: relative;
+        max-height: 90vh;
+        overflow-y: auto;
       }
 
       body.light-mode .container {
@@ -3162,4 +3163,5 @@
     </script>
   </body>
 </html>
+
 
